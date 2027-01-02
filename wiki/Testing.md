@@ -102,5 +102,11 @@ A work that the loading started in another thread runs for real, and the test wa
 `Cancellation` cancelled, the test fails without calling `Game.Close`, because the work still uses what the game has. An
 `Update` that never returns cannot be stopped.
 
+## Many tests
+
 Nothing is shared between two games, so tests can run at the same time. Give each one its own directory for the files that
 the game writes.
+
+Drawing the letters of an [atlas](UI.md#atlas) takes longer than hundreds of frames. When many tests start the same game,
+draw it once, call `Update` with the height of the window, and let the game receive it. It can be shared while no test
+changes the height. Keep at least one test that loads everything from the files.
