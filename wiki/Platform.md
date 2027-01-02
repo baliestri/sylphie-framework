@@ -23,7 +23,7 @@ while (true) {
 }
 ```
 
-[Getting started](Getting-Started.md#a-first-window) has a loop that also draws.
+[Getting started](Getting-Started.md#without-the-host) has a loop that also draws.
 
 ## The window
 

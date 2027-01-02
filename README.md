@@ -95,9 +95,11 @@ public readonly partial struct SpinSystem : ISystem {
 
 ## Getting started
 
-The modules are on NuGet, and `Hecate.Engine` brings the ones that a game needs to draw:
+The modules are on NuGet. `Hecate.Hosting` opens the window and runs the game, and `Hecate.Engine` brings the ones that a
+game needs to draw:
 
 ```bash
+dotnet add package Hecate.Hosting --prerelease
 dotnet add package Hecate.Engine --prerelease
 ```
 

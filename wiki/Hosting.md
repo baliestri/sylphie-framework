@@ -1,7 +1,7 @@
 # Hosting
 
 `Hecate.Hosting` runs a game: it opens the window, loads the game behind a screen, calls it in each frame, and releases
-everything in the right order. The other modules [work without it](Getting-Started.md#a-first-window).
+everything in the right order. The other modules [work without it](Getting-Started.md#without-the-host).
 
 ```csharp
 using System;
