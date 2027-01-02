@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Packs the modules into artifacts/packages and checks them: what each package says and has, and that a game that
-# installs only Hecate.Engine compiles, runs, and gets the shaders and the symbols next to its program.
+# Packs the modules into artifacts/packages and checks them: what each package says and has, and that games that install
+# Hecate.Engine, Hecate.Hosting, and both compile, and get the shaders and the symbols next to their program. The one
+# that needs no window also runs.
 #
 # Usage: pack-and-verify.sh [version]
 #   version  Version of the packages, such as 2027.1.0-preview. Without it, they are 0.0.0-local.
@@ -51,7 +52,7 @@ grep -Eq '<dependency id="Roxy.Entities" version="[^"]+" include="All" />' \
   <(unzip -p "$packages/Hecate.Engine.$version.nupkg" Hecate.Engine.nuspec) ||
   fail "Hecate.Engine must depend on all of Roxy.Entities."
 
-# A game outside the repository. The empty files keep the ones of the root away from it. What it installs stays in its
+# Games outside the repository. The empty files keep the ones of the root away from it. What it installs stays in its
 # own directory, and the packages that the solution already restored are used again.
 mkdir -p "$game"
 echo '<Project />' | tee "$game/Directory.Build.props" "$game/Directory.Build.targets" >"$game/Directory.Packages.props"
@@ -79,7 +80,12 @@ cat >"$game/NuGet.config" <<XML
   </packageSourceMapping>
 </configuration>
 XML
-cat >"$game/Game.csproj" <<XML
+# Creates a game in a directory with the first example of a page, which is a complete program.
+create_game() { # directory page package...
+  local directory="$game/$1" page=$2
+  shift 2
+  mkdir -p "$directory"
+  cat >"$directory/Game.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -89,26 +95,35 @@ cat >"$game/Game.csproj" <<XML
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Hecate.Engine" Version="$version" />
+$(printf "    <PackageReference Include=\"%s\" Version=\"$version\" />\n" "$@")
   </ItemGroup>
 </Project>
 XML
-# The example of the README, which needs no window and prints how many meshes the frame has.
-awk '/^```csharp$/ { inside = 1; next } /^```$/ { inside = 0 } inside' README.md >"$game/Program.cs"
+  awk '/^```csharp$/ { inside = 1; next } /^```$/ && inside { exit } inside' "$page" >"$directory/Program.cs"
+}
 
-dotnet build "$game/Game.csproj" -c Release -o "$game/built"
-printed=$(dotnet "$game/built/Game.dll")
+# The example of the README needs no window and prints how many meshes the frame has. The others only open on Windows.
+create_game frame README.md Hecate.Engine
+create_game hosted wiki/Hosting.md Hecate.Hosting
+create_game window wiki/Getting-Started.md Hecate.Hosting Hecate.Engine
+for name in frame hosted window; do
+  dotnet build "$game/$name/Game.csproj" -c Release -o "$game/$name/built"
+done
+
+printed=$(dotnet "$game/frame/built/Game.dll")
 [[ "$printed" == 1 ]] || fail "The example of the README printed '${printed}' instead of 1."
-dotnet publish "$game/Game.csproj" -c Release -r win-x64 --self-contained -o "$game/published"
+dotnet publish "$game/window/Game.csproj" -c Release -r win-x64 --self-contained -o "$game/window/published"
 
 shaders=$(dotnet msbuild src/Hecate.Graphics/Hecate.Graphics.csproj -getItem:Shader |
   jq -r '.Items.Shader[].Identity + ".dxil"' | sort)
 symbols=$(find src/Hecate.UI/Symbols -name '*.png' -printf '%f\n' | sort)
-for output in built published; do
+for output in frame/built hosted/built window/built window/published; do
   diff <(echo "$shaders") <(find "$game/$output/Shaders" -type f -printf '%f\n' | sort) ||
-    fail "The game that was ${output} does not have the shaders of Hecate.Graphics."
+    fail "The game in ${output} does not have the shaders of Hecate.Graphics."
+  # Hecate.Hosting alone does not bring the interface.
+  if [[ "$output" == hosted/* ]]; then continue; fi
   diff <(echo "$symbols") <(find "$game/$output/Symbols" -type f -printf '%f\n' | sort) ||
-    fail "The game that was ${output} does not have the symbols of Hecate.UI."
+    fail "The game in ${output} does not have the symbols of Hecate.UI."
 done
 
 printf 'Verified %s packages at %s.\n' "$(wc -l <<<"$modules")" "$version"

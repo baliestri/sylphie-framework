@@ -191,9 +191,10 @@ The workflow has no key of NuGet. It uses [trusted publishing](https://learn.mic
 which needs a policy on nuget.org for `release.yml` and the environment `nuget`, and the name of the account in the
 variable `NUGET_USER` of the repository.
 
-[`pack-and-verify.sh`](.github/scripts/pack-and-verify.sh) makes the packages in `artifacts/packages` and installs
-`Hecate.Engine` in a small game, to see that the shaders and the symbols arrive with it. Run it after changing what a
-package has. A new module needs a `Description` in its project.
+[`pack-and-verify.sh`](.github/scripts/pack-and-verify.sh) makes the packages in `artifacts/packages` and installs them
+in small games, which have the examples of the README, of Hosting, and of Getting started, to see that the shaders and
+the symbols arrive with them. Run it after changing what a package has. A new module needs a `Description` in its
+project.
 
 ## Conventions
 
