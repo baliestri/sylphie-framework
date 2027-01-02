@@ -13,7 +13,10 @@
     <ProjectReference Include="../../src/Hecate.Assets/Hecate.Assets.csproj" />
     <ProjectReference Include="../../src/Hecate.Audio/Hecate.Audio.csproj" />
     <ProjectReference Include="../../src/Hecate.Engine/Hecate.Engine.csproj" />
+    <ProjectReference Include="../../src/Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../../src/Hecate.Hosting/Hecate.Hosting.csproj" />
     <ProjectReference Include="../../src/Hecate.Input/Hecate.Input.csproj" />
+    <ProjectReference Include="../../src/Hecate.Testing/Hecate.Testing.csproj" />
     <ProjectReference Include="../../src/Hecate.UI/Hecate.UI.csproj" />
   </ItemGroup>
 </Project>

@@ -18,26 +18,37 @@ internal sealed class AudioGame : Game {
   private readonly Task<Atlas> _readFonts;
   private readonly Task<SoundBoard> _readSounds;
   private Atlas? _atlas;
+  private SoundBoard? _board;
   private Canvas? _canvas;
   private AudioStage? _stage;
 
   /// <summary>Starts to read the sounds and the fonts.</summary>
   /// <param name="context">What the host gives.</param>
   /// <param name="options">What was asked for on the command line.</param>
-  public AudioGame(GameContext context, AudioOptions options) {
+  /// <param name="drawn">Letters and images already drawn for the window, or null to read and draw them.</param>
+  public AudioGame(GameContext context, AudioOptions options, Atlas? drawn = null) {
     (_context, _options) = (context, options);
     _player = ShowcaseActions.CreatePlayer(context.Input);
     _context.Loading.Steps = 4;
     _readSounds = _context.Loading.Begin(() => new SoundBoard());
-    _readFonts = _context.Loading.Begin(ShowcaseTheme.CreateAtlas);
+    _readFonts = _context.Loading.Begin(() => drawn ?? ShowcaseTheme.CreateAtlas());
   }
+
+  /// <summary>Whether the interface moves.</summary>
+  internal bool IsAnimated { private get; init; } = true;
+
+  /// <summary>What plays the sounds, after the loading.</summary>
+  internal SoundBoard Board => _board!;
+
+  /// <summary>What the window shows, after the loading.</summary>
+  internal AudioStage Stage => _stage!;
 
   /// <inheritdoc />
   public override void Load() {
-    var board = _context.Loading.Wait(_readSounds);
+    var board = _board = _context.Loading.Wait(_readSounds);
     var atlas = _atlas = _context.Loading.Wait(_readFonts);
     _canvas = new Canvas(atlas);
-    _stage = new AudioStage(atlas, _player, board);
+    _stage = new AudioStage(atlas, _player, board) { IsAnimated = IsAnimated };
     _context.Loading.Step();
     if (_options.Capture is { } path) {
       // The second frame has the focus that the first one gave.

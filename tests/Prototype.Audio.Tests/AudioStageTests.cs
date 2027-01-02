@@ -4,95 +4,99 @@
 using System.Numerics;
 using Hecate.Audio;
 using Hecate.Input;
+using Hecate.Testing;
 
 namespace Prototype.Audio.Tests;
 
-public sealed class AudioStageTests {
-  private readonly TestPlayer _player = new();
+public sealed class AudioStageTests : IDisposable {
+  private readonly TestRun<AudioGame> _run = Showcase.Start();
+
+  public void Dispose()
+    => _run.Dispose();
 
   [Fact]
   public void EscapeQuits() {
-    Assert.False(_player.Stage.IsQuitting);
-    _player.Press(Key.Escape);
-    Assert.True(_player.Stage.IsQuitting);
+    Assert.False(_run.Game.Stage.IsQuitting);
+    _run.Press(Key.Escape);
+    Assert.True(_run.Game.Stage.IsQuitting);
   }
 
   [Fact]
   public void TheFirstButtonPlaysTheFirstSound() {
-    _player.Press(Key.Enter);
-    Assert.Equal(1, _player.Board.Playing);
+    _run.Press(Key.Enter);
+    Assert.Equal(1, _run.Game.Board.Playing);
   }
 
   [Fact]
   public void TheButtonsBelowPlayManyAndStop() {
-    _player.Press(Key.Down, Key.Enter);
-    _player.Read();
+    _run.Press(Key.Down, Key.Enter);
+    Listen();
     // The click of the button is louder, so it has one of the places.
-    Assert.Equal(AudioMixer.MAXIMUM_VOICES - 1, _player.Board.Playing);
-    _player.Press(Key.Right, Key.Enter);
-    _player.Read();
-    Assert.Equal(0, _player.Board.Playing);
+    Assert.Equal(AudioMixer.MAXIMUM_VOICES - 1, _run.Game.Board.Playing);
+    _run.Press(Key.Right, Key.Enter);
+    Listen();
+    Assert.Equal(0, _run.Game.Board.Playing);
   }
 
   [Fact]
   public void TheButtonsOfTheDiscTurnItOnAndOff() {
-    _player.Press(Key.Down, Key.Down, Key.Enter);
-    Assert.True(_player.Board.IsHumming);
-    _player.Press(Key.Right, Key.Enter);
-    Assert.True(_player.Board.IsPlaced);
-    _player.Press(Key.Enter, Key.Left, Key.Enter);
-    Assert.False(_player.Board.IsHumming);
-    Assert.False(_player.Board.IsPlaced);
+    _run.Press(Key.Down, Key.Down, Key.Enter);
+    Assert.True(_run.Game.Board.IsHumming);
+    _run.Press(Key.Right, Key.Enter);
+    Assert.True(_run.Game.Board.IsPlaced);
+    _run.Press(Key.Enter, Key.Left, Key.Enter);
+    Assert.False(_run.Game.Board.IsHumming);
+    Assert.False(_run.Game.Board.IsPlaced);
   }
 
   [Fact]
   public void TheButtonsOfTheMusicChangeItAndStopIt() {
-    _player.Press(Key.Down, Key.Down, Key.Down, Key.Enter);
-    Assert.Equal(Tune.Calm, _player.Board.Tune);
-    _player.Press(Key.Right, Key.Enter);
-    Assert.Equal(Tune.Lively, _player.Board.Tune);
-    _player.Press(Key.Right, Key.Enter);
-    Assert.Null(_player.Board.Tune);
+    _run.Press(Key.Down, Key.Down, Key.Down, Key.Enter);
+    Assert.Equal(Tune.Calm, _run.Game.Board.Tune);
+    _run.Press(Key.Right, Key.Enter);
+    Assert.Equal(Tune.Lively, _run.Game.Board.Tune);
+    _run.Press(Key.Right, Key.Enter);
+    Assert.Null(_run.Game.Board.Tune);
   }
 
   [Fact]
   public void ShowsTheMusicThatPlays() {
-    var before = _player.Draw();
-    _player.Board.PlayMusic(Tune.Lively);
-    _player.Run();
-    Assert.NotEqual(before, _player.Draw());
+    var before = _run.Frame.Overlay.ToArray();
+    _run.Game.Board.PlayMusic(Tune.Lively);
+    _run.Advance();
+    Assert.NotEqual(before, _run.Frame.Overlay.ToArray());
   }
 
   [Fact]
   public void TheSoundsFollowTheFloor() {
-    var before = _player.Board.Mixer.Listener.Right;
-    _player.Press(Key.D, Key.E);
-    for (var frame = 0; frame < 10; frame++) _player.Run();
+    var before = _run.Game.Board.Mixer.Listener.Right;
+    _run.Press(Key.D, Key.E);
+    _run.Advance(10);
 
-    Assert.NotEqual(Vector3.Zero, _player.Stage.Floor.Disc);
-    Assert.Equal(_player.Stage.Floor.Disc, _player.Board.Disc);
-    Assert.Equal(0, Vector3.Dot(before, _player.Board.Mixer.Listener.Right), 4);
+    Assert.NotEqual(Vector3.Zero, _run.Game.Stage.Floor.Disc);
+    Assert.Equal(_run.Game.Stage.Floor.Disc, _run.Game.Board.Disc);
+    Assert.Equal(0, Vector3.Dot(before, _run.Game.Board.Mixer.Listener.Right), 4);
   }
 
   [Fact]
   public void ThePointerCarriesTheDisc() {
-    var (center, meter) = AudioStage.FindFloor(TestPlayer.Size);
-    _player.Point(center + new Vector2(2, -3) * meter, true);
+    var (center, meter) = AudioStage.FindFloor(_run.Size);
+    _run.Point(center + new Vector2(2, -3) * meter, true);
     AssertDisc(new Vector2(2, 3));
     // Outside the floor, it goes to the edge.
-    _player.Point(center + new Vector2(50, 0) * meter, true);
+    _run.Point(center + new Vector2(50, 0) * meter, true);
     AssertDisc(new Vector2(Floor.LIMIT, 0));
-    _player.Point(center, false);
-    _player.Point(center + new Vector2(1, 1) * meter, false);
+    _run.Point(center);
+    _run.Point(center + new Vector2(1, 1) * meter);
     AssertDisc(new Vector2(Floor.LIMIT, 0));
   }
 
   [Fact]
   public void APressOnThePanelLeavesTheDiscAlone() {
-    var before = _player.Stage.Floor.Disc;
-    _player.Point(new Vector2(200, 540), true);
-    _player.Point(AudioStage.FindFloor(TestPlayer.Size).Center, true);
-    Assert.Equal(before, _player.Stage.Floor.Disc);
+    var before = _run.Game.Stage.Floor.Disc;
+    _run.Point(new Vector2(200, 540), true);
+    _run.Point(AudioStage.FindFloor(_run.Size).Center, true);
+    Assert.Equal(before, _run.Game.Stage.Floor.Disc);
   }
 
   [Theory]
@@ -110,52 +114,63 @@ public sealed class AudioStageTests {
 
   [Fact]
   public void TheVolumesChangeInSteps() {
-    _player.Press(Key.Down, Key.Down, Key.Down, Key.Down, Key.Left, Key.Left);
+    _run.Press(Key.Down, Key.Down, Key.Down, Key.Down, Key.Left, Key.Left);
     Assert.Equal((0.9f, 1, 1, 1), GetVolumes());
-    _player.Press(Key.Down, Key.Left, Key.Left, Key.Left, Key.Right);
+    _run.Press(Key.Down, Key.Left, Key.Left, Key.Left, Key.Right);
     Assert.Equal((0.9f, 0.9f, 1, 1), GetVolumes());
-    _player.Press(Key.Down, Key.Left, Key.Down, Key.Left, Key.Left, Key.Left);
+    _run.Press(Key.Down, Key.Left, Key.Down, Key.Left, Key.Left, Key.Left);
     Assert.Equal((0.9f, 0.9f, 0.95f, 0.85f), GetVolumes());
   }
 
   [Fact]
   public void TheVolumesStayBetweenZeroAndOne() {
-    _player.Press([Key.Down, Key.Down, Key.Down, Key.Down, .. Enumerable.Repeat(Key.Left, 22)]);
-    Assert.Equal(0, _player.Board.Mixer.Volume);
-    _player.Press([.. Enumerable.Repeat(Key.Right, 22)]);
-    Assert.Equal(1, _player.Board.Mixer.Volume);
+    _run.Press([Key.Down, Key.Down, Key.Down, Key.Down, .. Enumerable.Repeat(Key.Left, 22)]);
+    Assert.Equal(0, _run.Game.Board.Mixer.Volume);
+    _run.Press([.. Enumerable.Repeat(Key.Right, 22)]);
+    Assert.Equal(1, _run.Game.Board.Mixer.Volume);
   }
 
   [Fact]
   public void TheEndOfAChangeMakesASound() {
-    _player.Press(Key.Down, Key.Down, Key.Down, Key.Down);
-    _player.Read();
+    _run.Press(Key.Down, Key.Down, Key.Down, Key.Down);
+    Listen();
     Assert.True(IsSilent());
     // Nothing changes at the limit.
-    _player.Press(Key.Right);
+    _run.Press(Key.Right);
     Assert.True(IsSilent());
-    _player.Press(Key.Left);
+    _run.Press(Key.Left);
     Assert.False(IsSilent());
   }
 
   [Fact]
   public void ShowsTheVolumes() {
-    var before = _player.Draw();
+    var before = _run.Frame.Overlay.ToArray();
     Assert.NotEmpty(before);
-    _player.Board.Mixer.Volume = 0.5f;
-    _player.Run();
-    Assert.NotEqual(before, _player.Draw());
+    _run.Game.Board.Mixer.Volume = 0.5f;
+    _run.Advance();
+    Assert.NotEqual(before, _run.Frame.Overlay.ToArray());
+  }
+
+  /// <summary>Lets the sounds go on for 0.6 s, and returns them.</summary>
+  private float[] Listen() {
+    List<float> samples = [];
+    for (var frame = 0; frame < 12; frame++) {
+      _run.Advance();
+      samples.AddRange(_run.Audio);
+    }
+
+    return [.. samples];
   }
 
   private bool IsSilent()
-    => _player.Read().All(sample => sample == 0);
+    => Listen().All(sample => sample == 0);
 
   private void AssertDisc(Vector2 expected) {
-    var floor = _player.Stage.Floor;
+    var floor = _run.Game.Stage.Floor;
     Assert.True(Vector2.Distance(expected, floor.GetPlace(floor.Disc)) < 0.01f);
   }
 
   private (float Mixer, float Music, float Effects, float Interface) GetVolumes()
-    => (_player.Board.Mixer.Volume, _player.Board.Mixer.Music.Volume, _player.Board.Effects.Volume,
-      _player.Board.Interface.Volume);
+    => (_run.Game.Board.Mixer.Volume, _run.Game.Board.Mixer.Music.Volume, _run.Game.Board.Effects.Volume,
+      _run.Game.Board.Interface.Volume);
 }
