@@ -6,6 +6,8 @@ import struct
 import zlib
 from pathlib import Path
 
+from prepare_textures import pack_bc7, pack_rgba8
+
 TARGET = Path(__file__).resolve().parent
 CLEAR = (0, 0, 0, 0)
 INK = (0x2B, 0x21, 0x38, 255)
@@ -117,6 +119,11 @@ class Image:
             + chunk(b"IEND", b"")
         )
 
+    def prepare(self, name):
+        """Writes the same image as the GPU reads it, without compression and in BC7."""
+        for extension, pack in (("rgba8", pack_rgba8), ("bc7", pack_bc7)):
+            (TARGET / f"Prepared/{name}.{extension}").write_bytes(pack(self.width, self.height, self.pixels))
+
 
 def shade(color, amount):
     return (*(min(255, round(part * amount)) for part in color[:3]), 255)
@@ -134,7 +141,11 @@ def draw_traveler(legs, swaps=False, drop=0, blinks=False):
         for column, letter in enumerate(line):
             is_eye = row in (6, 7) and column in (7, 11)
             if letter != ".":
-                frame.put(column, row + drop, CLOTHES["s" if is_eye and blinks and row == 6 else letter])
+                frame.put(
+                    column,
+                    row + drop,
+                    CLOTHES["s" if is_eye and blinks and row == 6 else letter],
+                )
     return frame
 
 
@@ -223,7 +234,12 @@ def build_plants():
     bush.fill(8, 31, 16, 1, (0x35, 0x66, 0x50, 255))
 
     flowers = Image(32, 32)
-    for x, height, color in ((6, 11, 0xE8708A), (12, 16, 0xF2D16B), (19, 13, 0xE8708A), (25, 17, 0x9C8CF0)):
+    for x, height, color in (
+        (6, 11, 0xE8708A),
+        (12, 16, 0xF2D16B),
+        (19, 13, 0xE8708A),
+        (25, 17, 0x9C8CF0),
+    ):
         for row in range(height):
             flowers.put(x + (row // 5) % 2, 31 - row, (0x5A, 0xA0, 0x58, 255))
         flowers.fill(x - 2, 29, 2, 1, (0x5A, 0xA0, 0x58, 255))
@@ -237,6 +253,7 @@ def build_plants():
             add_outline(plant)
         sheet.paste(plant, index * 32, 0)
     sheet.save("plants")
+    sheet.prepare("plants")
 
 
 def build_sign():
@@ -263,6 +280,7 @@ def build_smooth(name, size, get_pixel):
             (red, green, blue), alpha = get_pixel((column + 0.5) / size * 2 - 1, (row + 0.5) / size * 2 - 1, 2 / size)
             image.put(column, row, (red, green, blue, round(255 * min(max(alpha, 0), 1))))
     image.save(name)
+    return image
 
 
 def get_fern(x, y, pixel):
@@ -399,6 +417,7 @@ def build_fence():
     image = Image(16, 16)
     add_part(image, part, 0, 1)
     image.save("Models/fence")
+    image.prepare("fence")
 
 
 if __name__ == "__main__":
@@ -406,7 +425,7 @@ if __name__ == "__main__":
     build_chest()
     build_plants()
     build_sign()
-    build_smooth("fern", 256, get_fern)
+    build_smooth("fern", 256, get_fern).prepare("fern")
     build_smooth("circle", 256, get_circle)
     build_smooth("glow", 64, get_glow)
     build_parts()

@@ -2,6 +2,7 @@
 // See the LICENSE file in the repository root for full license text.
 
 using System.Numerics;
+using Hecate.Assets;
 using Hecate.Platform;
 using SDL;
 
@@ -97,6 +98,13 @@ public sealed unsafe partial class GpuDevice : IDisposable {
       throw SdlException.FromLastError("SDL_SetGPUSwapchainParameters");
     }
   }
+
+  /// <summary>Returns whether the graphics card reads a format, so that a game can choose which textures to load.</summary>
+  /// <remarks>It says nothing about how fast that is. With Direct3D 12, every graphics card reads all of them.</remarks>
+  /// <exception cref="ArgumentOutOfRangeException">There is no such format.</exception>
+  public bool Supports(TextureFormat format)
+    => SDL3.SDL_GPUTextureSupportsFormat(Handle, TextureLayout.Get(format, nameof(format)).Format,
+      SDL_GPUTextureType.SDL_GPU_TEXTURETYPE_2D, SDL_GPUTextureUsageFlags.SDL_GPU_TEXTUREUSAGE_SAMPLER);
 
   /// <summary>Creates what has nothing to do with the window, in any thread.</summary>
   internal static nint CreateHandle() {

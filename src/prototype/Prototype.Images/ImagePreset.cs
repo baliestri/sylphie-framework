@@ -33,5 +33,8 @@ public enum ImagePreset {
   Many,
 
   /// <summary>Models with images: a floor, and a house and a fence with each filter.</summary>
-  Textures
+  Textures,
+
+  /// <summary>The same images from a PNG, prepared without compression, and in BC7.</summary>
+  Prepared
 }

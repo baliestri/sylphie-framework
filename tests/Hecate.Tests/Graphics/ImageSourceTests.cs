@@ -90,4 +90,110 @@ public sealed class ImageSourceTests {
     var target = new byte[1024 * 64];
     Assert.Equal(0, Garbage.Measure(() => image.Write(0, 64, target, 1024)));
   }
+
+  [Theory]
+  [InlineData(TextureFormat.Rgba8Srgb, 0, 4, 0, "from 1 to 16384")]
+  [InlineData(TextureFormat.Rgba8Srgb, 16385, 1, 16385 * 4, "from 1 to 16384")]
+  [InlineData(TextureFormat.Rgba8Srgb, 3, 5, 59, "has 60 bytes, and not 59")]
+  [InlineData(TextureFormat.Bc7Srgb, 4, 0, 0, "from 1 to 16384")]
+  [InlineData(TextureFormat.Bc7Srgb, 4, 16388, 16388 * 4, "from 1 to 16384")]
+  [InlineData(TextureFormat.Bc7Srgb, 6, 8, 64, "multiples of 4")]
+  [InlineData(TextureFormat.Bc7Srgb, 8, 6, 64, "multiples of 4")]
+  [InlineData(TextureFormat.Bc7Srgb, 8, 8, 63, "has 64 bytes, and not 63")]
+  [InlineData(TextureFormat.Bc7Srgb, 8, 8, 256, "has 64 bytes, and not 256")] // As if it were not compressed.
+  public void RefusesAPreparedTextureThatIsNotValid(TextureFormat format, int width, int height, int bytes,
+    string reason) {
+    var error = Assert.Throws<ArgumentOutOfRangeException>("texture",
+      () => Prepare(new TextureData(width, height, format, new byte[bytes])));
+    Assert.Contains(reason, error.Message, StringComparison.Ordinal);
+  }
+
+  [Fact]
+  public void RefusesAPreparedTextureWithoutWhatItNeeds() {
+    Assert.Throws<ArgumentNullException>("texture", () => Prepare(null!));
+    Assert.Throws<ArgumentNullException>("texture",
+      () => Prepare(new TextureData(4, 4, TextureFormat.Bc7Srgb, null!)));
+    Assert.Throws<ArgumentOutOfRangeException>("texture",
+      () => Prepare(new TextureData(4, 4, (TextureFormat)7, new byte[16])));
+    Assert.Throws<ArgumentOutOfRangeException>("texture",
+      () => ImageSource.Create(new TextureData(1, 1, TextureFormat.Rgba8Srgb, new byte[4]), (ImageFilter)7,
+        _ => true, "texture"));
+  }
+
+  [Fact]
+  public void RefusesAFormatThatTheGraphicsCardDoesNotRead() {
+    var texture = new TextureData(4, 4, TextureFormat.Bc7Srgb, new byte[16]);
+    var error = Assert.Throws<NotSupportedException>(() => ImageSource.Create(texture, ImageFilter.Linear,
+      format => format != TextureFormat.Bc7Srgb, "texture"));
+    Assert.Contains("Bc7Srgb", error.Message, StringComparison.Ordinal);
+    Assert.Contains("GpuDevice.Supports", error.Message, StringComparison.Ordinal);
+  }
+
+  /// <summary>The bytes of a prepared texture are never changed or expanded, whatever they are.</summary>
+  /// <param name="format">How the texture has its pixels.</param>
+  /// <param name="rowSize">Bytes of each row of pixels or of blocks.</param>
+  /// <param name="rows">How many rows there are.</param>
+  [Theory]
+  [InlineData(TextureFormat.Rgba8Srgb, 48, 20)]
+  [InlineData(TextureFormat.Bc7Srgb, 48, 5)]
+  public void SendsThePreparedBytesAsTheyAre(TextureFormat format, int rowSize, int rows) {
+    var content = new byte[rowSize * rows];
+    for (var index = 0; index < content.Length; index++) content[index] = (byte)(index * 31 + 7);
+
+    var source = Prepare(new TextureData(12, 20, format, content));
+    Assert.Equal((new ImageRows(rowSize, rows), 12, 20), (source.Rows, source.Width, source.Height));
+    var plan = new ImageUploadPlan([source.Rows], ImageUploadPlan.LEAST_LIMIT);
+    List<byte> sent = [];
+    while (!plan.IsComplete)
+      foreach (var part in plan.Next()) {
+        var target = new byte[PITCH * part.Rows];
+        source.Write(part.Row, part.Rows, target, PITCH);
+        for (var row = 0; row < part.Rows; row++) sent.AddRange(target.AsSpan(row * PITCH, rowSize));
+      }
+
+    Assert.Equal(content, sent);
+  }
+
+  /// <summary>A step has whole rows of blocks, even the least one with the widest texture.</summary>
+  [Fact]
+  public void TheWidestCompressedTextureHasARowInTheLeastStep() {
+    const int SIDE = ImageSource.GREATEST_SIDE;
+    var source = Prepare(new TextureData(SIDE, 8, TextureFormat.Bc7Srgb, new byte[SIDE * 8]));
+    Assert.Equal(new ImageRows(ImageUpload.LEAST_BYTES_PER_FRAME, 2), source.Rows);
+  }
+
+  /// <summary>What a texture without conversion gives is what an image gives after its own.</summary>
+  /// <param name="isMultiplied">Whether the colors of the image are multiplied by the alpha.</param>
+  [Theory]
+  [InlineData(true)]
+  [InlineData(false)]
+  public void ATextureThatFollowsTheContractIsTheSameAsItsImage(bool isMultiplied) {
+    // Every color with every alpha.
+    var pixels = new byte[256 * 256 * 4];
+    for (var index = 0; index < 256 * 256; index++) {
+      var (alpha, color) = Math.DivRem(index, 256);
+      var value = (byte)(isMultiplied ? (color * alpha + 127) / 255 : color);
+      pixels.AsSpan(index * 4, 3).Fill(value);
+      pixels[index * 4 + 3] = (byte)alpha;
+    }
+
+    var image = isMultiplied
+      ? ImageSource.Create(new ImageData(256, 256, pixels), ImageFilter.Linear, "image")
+      : ImageSource.Create(new ModelImage(256, 256, pixels, ImageFilter.Linear), "image");
+    var expected = new byte[pixels.Length];
+    image.Write(0, 256, expected, 1024);
+    var found = new byte[pixels.Length];
+    Prepare(new TextureData(256, 256, TextureFormat.Rgba8Srgb, expected)).Write(0, 256, found, 1024);
+    Assert.Equal(expected, found);
+  }
+
+  [Fact]
+  public void WritingAPreparedTextureAllocatesNothing() {
+    var source = Prepare(new TextureData(256, 64, TextureFormat.Bc7Srgb, new byte[256 * 64]));
+    var target = new byte[1024 * 16];
+    Assert.Equal(0, Garbage.Measure(() => source.Write(0, 16, target, 1024)));
+  }
+
+  private static ImageSource Prepare(TextureData texture)
+    => ImageSource.Create(texture, ImageFilter.Linear, _ => true, "texture");
 }

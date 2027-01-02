@@ -1,6 +1,8 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
+using Hecate.Assets;
+
 namespace Prototype.Images.Tests;
 
 public sealed class ImageOptionsTests {
@@ -34,6 +36,13 @@ public sealed class ImageOptionsTests {
   }
 
   [Fact]
+  public void ReadsTheFormatOfTheTextures() {
+    Assert.Equal(TextureFormat.Bc7Srgb, ImageOptions.Parse([]).Texture);
+    Assert.Equal(TextureFormat.Bc7Srgb, ImageOptions.Parse(["--texture", "bc7"]).Texture);
+    Assert.Equal(TextureFormat.Rgba8Srgb, ImageOptions.Parse(["--texture", "rgba8"]).Texture);
+  }
+
+  [Fact]
   public void ReadsTheCamera() {
     Assert.True(ImageOptions.Parse(["--camera", "perspective"]).HasPerspective);
     Assert.False(ImageOptions.Parse(["--camera", "orbit"]).HasPerspective);
@@ -44,6 +53,7 @@ public sealed class ImageOptionsTests {
   [InlineData("--size", "1920")]
   [InlineData("--size", "0x1080")]
   [InlineData("--preset", "snow")]
+  [InlineData("--texture", "bc1")]
   [InlineData("--preset", "Walk")]
   [InlineData("--cost", "all")]
   [InlineData("--light", "dusk")]

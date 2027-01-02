@@ -106,7 +106,7 @@ public sealed unsafe class ImageUpload : IDisposable {
     if (_images[index].Texture is not null) { return; }
 
     var source = _sources[index];
-    _images[index] = new GpuImage(_device.CreateTexture((uint)source.Width, (uint)source.Height, ImageStore.FORMAT,
+    _images[index] = new GpuImage(_device.CreateTexture((uint)source.Width, (uint)source.Height, source.Layout.Format,
       SDL_GPUTextureUsageFlags.SDL_GPU_TEXTUREUSAGE_SAMPLER), source.Filter);
   }
 
@@ -115,13 +115,15 @@ public sealed unsafe class ImageUpload : IDisposable {
     var command = _device.AcquireCommand();
     var pass = SDL3.SDL_BeginGPUCopyPass(command);
     foreach (var part in parts) {
-      var image = _sources[part.Image];
+      var (image, layout) = (_sources[part.Image], _sources[part.Image].Layout);
+      var rows = (uint)(part.Rows * layout.BlockSide);
       var source = new SDL_GPUTextureTransferInfo {
         transfer_buffer = _transfer, offset = (uint)part.Start,
-        pixels_per_row = (uint)(GetPitch(part) / ImageSource.PIXEL_SIZE), rows_per_layer = (uint)part.Rows
+        pixels_per_row = (uint)layout.GetPixels(GetPitch(part)), rows_per_layer = rows
       };
       var destination = new SDL_GPUTextureRegion {
-        texture = _images[part.Image].Texture, y = (uint)part.Row, w = (uint)image.Width, h = (uint)part.Rows, d = 1
+        texture = _images[part.Image].Texture, y = (uint)(part.Row * layout.BlockSide), w = (uint)image.Width, h = rows,
+        d = 1
       };
       // Without cycling, which would hand out another texture, without the rows that were already sent.
       SDL3.SDL_UploadToGPUTexture(pass, &source, &destination, false);

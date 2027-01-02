@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Hecate.Assets;
 
 namespace Prototype.Images;
 
@@ -20,6 +21,12 @@ public readonly record struct ImageOptions(int Width, int Height, ImagePreset Pr
 
   /// <summary>What the plants of <see cref="ImagePreset.Many" /> have.</summary>
   public ImageCost Cost { get; private init; } = ImageCost.Shadow;
+
+  /// <summary>
+  ///   Format of the last images of <see cref="ImagePreset.Prepared" />, when the graphics card reads it. Otherwise, they
+  ///   have no compression.
+  /// </summary>
+  public TextureFormat Texture { get; private init; } = TextureFormat.Bc7Srgb;
 
   /// <summary>Whether it starts with the camera with perspective.</summary>
   public bool HasPerspective { get; private init; }
@@ -55,6 +62,7 @@ public readonly record struct ImageOptions(int Width, int Height, ImagePreset Pr
         "--light" => options with { Sun = options.Sun with { IsNight = ParseLight(value) } },
         "--sun" => ParseSun(options, value),
         "--opacity" => options with { Opacity = ParseOpacity(value) },
+        "--texture" => options with { Texture = ParseTexture(value) },
         "--camera" => options with { HasPerspective = ParseCamera(value) },
         "--turns" => options with { Turns = ParseNumber(name, value, 0) },
         "--zoom" => options with { Zoom = ParseNumber(name, value, -100) },
@@ -73,6 +81,13 @@ public readonly record struct ImageOptions(int Width, int Height, ImagePreset Pr
       "orbit" => false,
       "perspective" => true,
       var _ => throw Invalid("--camera", "orbit or perspective")
+    };
+
+  private static TextureFormat ParseTexture(string value)
+    => value switch {
+      "rgba8" => TextureFormat.Rgba8Srgb,
+      "bc7" => TextureFormat.Bc7Srgb,
+      var _ => throw Invalid("--texture", "rgba8 or bc7")
     };
 
   private static ImageOptions ParseSize(ImageOptions options, string value) {

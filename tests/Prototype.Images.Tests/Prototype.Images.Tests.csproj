@@ -8,6 +8,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The showcase only needs the one that is inside the model. -->
+  <ItemGroup>
+    <None Include="../../src/prototype/Prototype.Images/Assets/Models/fence.png" Link="Assets/Models/fence.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../src/prototype/Prototype.Images/Prototype.Images.csproj" />
     <ProjectReference Include="../../src/Hecate.Animation/Hecate.Animation.csproj" />

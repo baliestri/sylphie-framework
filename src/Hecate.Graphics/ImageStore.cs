@@ -8,7 +8,6 @@ namespace Hecate.Graphics;
 
 /// <summary>Keeps every image sent to the GPU for the scene.</summary>
 internal sealed unsafe class ImageStore : IDisposable {
-  internal const SDL_GPUTextureFormat FORMAT = SDL_GPUTextureFormat.SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB;
   private readonly GpuDevice _device;
   private readonly ImageRegistry<GpuImage> _images = new();
   private readonly HashSet<ImageUpload> _uploads = [];
@@ -17,7 +16,7 @@ internal sealed unsafe class ImageStore : IDisposable {
   internal ImageStore(GpuDevice device) {
     _device = device;
     SceneImage.Prepare();
-    _white = device.CreateImage(1, 1, [255, 255, 255, 255], FORMAT);
+    _white = device.CreateImage(1, 1, [255, 255, 255, 255], TextureLayout.Rgba8.Format);
   }
 
   public void Dispose() {
