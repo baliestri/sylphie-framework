@@ -1,7 +1,10 @@
 <Project>
-  <!-- The loading screen is not a module, so each showcase compiles its own copy. -->
+  <!--
+    The loading screen is not a module, so each showcase compiles its own copy. One that gives it the picture sets
+    CopiesLoadingPicture to false before this file.
+  -->
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Loading" />
-    <None Include="$(MSBuildThisFileDirectory)loading.png" LinkBase="Assets" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)loading.png" LinkBase="Assets" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="'$(CopiesLoadingPicture)' != 'false'" />
   </ItemGroup>
 </Project>
