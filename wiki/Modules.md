@@ -5,22 +5,24 @@ server takes [Network](Network.md) and nothing that draws, and a game without mu
 
 ## Dependencies
 
-| Module                    | Depends on                    | Outside packages                                                        |
-| ------------------------- | ----------------------------- | ----------------------------------------------------------------------- |
-| [Core](Core.md)           | None                          |                                                                         |
-| [Input](Input.md)         | Core                          |                                                                         |
-| [Assets](Assets.md)       | None                          | `SharpGLTF.Core`, `StbImageSharp`, `StbTrueTypeSharp`, `StbVorbisSharp` |
-| [Animation](Animation.md) | Core, Assets                  |                                                                         |
-| [Audio](Audio.md)         | Assets                        |                                                                         |
-| [Platform](Platform.md)   | Input                         | `ppy.SDL3-CS`                                                           |
-| [Graphics](Graphics.md)   | Assets, Platform              | `ppy.SDL3-CS`                                                           |
-| [UI](UI.md)               | Assets, Core, Input           |                                                                         |
-| [Particles](Particles.md) | None                          |                                                                         |
-| [Network](Network.md)     | None                          |                                                                         |
-| [Engine](Engine.md)       | Core, Graphics, Particles, UI | `Roxy.Entities`                                                         |
+| Module                    | Depends on                              | Outside packages                                                        |
+| ------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| [Core](Core.md)           | None                                    |                                                                         |
+| [Input](Input.md)         | Core                                    |                                                                         |
+| [Assets](Assets.md)       | None                                    | `SharpGLTF.Core`, `StbImageSharp`, `StbTrueTypeSharp`, `StbVorbisSharp` |
+| [Animation](Animation.md) | Core, Assets                            |                                                                         |
+| [Audio](Audio.md)         | Assets                                  |                                                                         |
+| [Platform](Platform.md)   | Input                                   | `ppy.SDL3-CS`                                                           |
+| [Graphics](Graphics.md)   | Assets, Platform                        | `ppy.SDL3-CS`                                                           |
+| [Hosting](Hosting.md)     | Assets, Core, Graphics, Input, Platform |                                                                         |
+| [UI](UI.md)               | Assets, Core, Input                     |                                                                         |
+| [Particles](Particles.md) | None                                    |                                                                         |
+| [Network](Network.md)     | None                                    |                                                                         |
+| [Engine](Engine.md)       | Core, Graphics, Particles, UI           | `Roxy.Entities`                                                         |
 
 - Only Platform and Graphics know SDL, and no SDL type appears in their public members.
 - Only Engine knows [Roxy DOTS](https://github.com/baliestri/roxy-dots). The other modules work without an ECS.
+- Hosting runs a game without knowing the ECS, the interface, or the mixer. The others work without it.
 - UI and Particles do not know the renderer: they say what there is, and Engine copies it to the frame.
 - Projects see only the references they declare (`DisableTransitiveProjectReferences`), so a dependency that is not in
   this table does not compile.

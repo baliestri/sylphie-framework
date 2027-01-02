@@ -27,6 +27,7 @@
     <ProjectReference Include="../../src/Hecate.Core/Hecate.Core.csproj" />
     <ProjectReference Include="../../src/Hecate.Engine/Hecate.Engine.csproj" />
     <ProjectReference Include="../../src/Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../../src/Hecate.Hosting/Hecate.Hosting.csproj" />
     <ProjectReference Include="../../src/Hecate.Input/Hecate.Input.csproj" />
     <ProjectReference Include="../../src/Hecate.Network/Hecate.Network.csproj" />
     <ProjectReference Include="../../src/Hecate.Particles/Hecate.Particles.csproj" />

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Runs a game: opens its window, loads it behind a screen, calls it in each frame, and releases everything in the right order.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Hecate.Assets/Hecate.Assets.csproj" />
+    <ProjectReference Include="../Hecate.Core/Hecate.Core.csproj" />
+    <ProjectReference Include="../Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../Hecate.Input/Hecate.Input.csproj" />
+    <ProjectReference Include="../Hecate.Platform/Hecate.Platform.csproj" />
+    <InternalsVisibleTo Include="Hecate.Tests" />
+  </ItemGroup>
+</Project>
