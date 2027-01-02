@@ -276,7 +276,7 @@ These also throw, but only in a material with an image:
 `ImageLoader.Load` returns an `ImageData`, with the red, green, blue, and alpha of each pixel. The colors are already
 multiplied by the alpha, so an image has no dark outline when it is stretched. Fonts use the same format.
 
-`TextureData` is for an image that a tool of the game prepared before. Nothing here reads it
+`TextureData` is for an image that a tool of the game prepared before, with or without compression. Nothing here reads it
 from a file, because its format belongs to the game. Its colors are multiplied in another way, so the pixels of an
 `ImageData` do not fit in it: see [Graphics](Graphics.md#textures-prepared-before).
 

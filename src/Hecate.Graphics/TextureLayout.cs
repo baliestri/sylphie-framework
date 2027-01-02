@@ -17,10 +17,14 @@ internal readonly record struct TextureLayout(SDL_GPUTextureFormat Format, int B
   internal static TextureLayout Rgba8 { get; } =
     new(SDL_GPUTextureFormat.SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB, 1, 4);
 
+  private static TextureLayout Bc7 { get; } =
+    new(SDL_GPUTextureFormat.SDL_GPU_TEXTUREFORMAT_BC7_RGBA_UNORM_SRGB, 4, 16);
+
   /// <exception cref="ArgumentOutOfRangeException">There is no such format.</exception>
   internal static TextureLayout Get(TextureFormat format, string parameter)
     => format switch {
       TextureFormat.Rgba8Srgb => Rgba8,
+      TextureFormat.Bc7Srgb => Bc7,
       var _ => throw new ArgumentOutOfRangeException(parameter, format, "There is no such format.")
     };
 

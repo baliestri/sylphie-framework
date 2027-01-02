@@ -637,10 +637,11 @@ an image like any other, for billboards and for meshes.
 | `TextureFormat` | Has                                              | Bytes of 2048 × 2048 | Sides                 |
 | --------------- | ------------------------------------------------ | -------------------- | --------------------- |
 | `Rgba8Srgb`     | Red, green, blue, and alpha, with a byte of each | 16 MB                | Any, from 1 to 16,384 |
+| `Bc7Srgb`       | Blocks of 4 × 4 pixels, with 16 bytes each       | 4 MB                 | Multiples of 4        |
 
-Hecate has no file format for them: it belongs to the tool of the game.
+Hecate has no file format for them and does not compress them: both belong to the tool of the game.
 
-**The colors have to be prepared in one way**: the color becomes linear, is multiplied by the alpha, and
+**The colors have to be prepared in one way**, in both formats: the color becomes linear, is multiplied by the alpha, and
 is encoded in sRGB again. The alpha does not change. This complete program does it with one pixel:
 
 ```csharp
@@ -665,9 +666,37 @@ static byte Multiply(byte color, byte alpha) {
 - **The pixels of an `ImageData` are not ready for this.** They are multiplied by the alpha without becoming linear. The
   renderer cannot notice it, and the borders would only look darker. Start from the colors of the original file.
 - What is empty has to be black, or its color is added to what is behind it.
+- Compress after this, and not before.
 
-`GpuDevice.Supports` says whether the graphics card reads a format, so a game chooses before it loads a file. A format that
-is not read throws `NotSupportedException`, and never becomes another one in silence.
+`GpuDevice.Supports` says whether the graphics card reads a format, so a game chooses before it loads a file:
+
+```csharp
+var format = device.Supports(TextureFormat.Bc7Srgb) ? TextureFormat.Bc7Srgb : TextureFormat.Rgba8Srgb;
+var image = renderer.AddImage(ReadTexture("forest", format)); // The reader is of the game.
+```
+
+With Direct3D 12 the answer is always yes, because every graphics card that Hecate accepts reads BC7. A format that is not
+read throws `NotSupportedException`, and never becomes another one in silence.
+
+BC7 loses some of the colors, so choose it for each image:
+
+- It suits large and smooth ones, such as paintings and photographs. Keep small pixel art in `Rgba8Srgb`: the
+  strong colors that are side by side in one block mix, and the image is small anyway.
+- For a [mask](#masks), the compressor has to keep an alpha of 0 and of 255 exactly. Otherwise, holes and borders move.
+- It takes a quarter of the memory. It is not a promise of more frames: on a GeForce RTX 3060 most images took the same
+  time, and without a graphics card, in software, BC7 was from 4 to 10 times slower to read.
+
+Measured on 2027-01-02, on the [computer of the other times](#how-the-times-were-measured), with an opaque image of 2048
+× 2048, as the middle one of three runs, each the median of ten:
+
+| File        | Size of the file | Reading it | Sending it, in all | Memory of the GPU |
+| ----------- | ---------------- | ---------- | ------------------ | ----------------- |
+| PNG         | 0.5 MB           | 41 ms      | 9.6 ms             | 16 MB             |
+| `Rgba8Srgb` | 16 MB            | 4.2 ms     | 3.8 ms             | 16 MB             |
+| `Bc7Srgb`   | 4 MB             | 1.1 ms     | 2.1 ms             | 4 MB              |
+
+The files were already in the memory of the system, and the PNG is small because its image repeats. A disk that is slow
+makes the size of the file matter more.
 
 ## Effects of the image
 

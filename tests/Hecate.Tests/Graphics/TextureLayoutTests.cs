@@ -10,6 +10,8 @@ public sealed class TextureLayoutTests {
   /// <summary>SDL asks for the length of a row in pixels, and a row of blocks has four of them for each 16 bytes.</summary>
   [Theory]
   [InlineData(TextureFormat.Rgba8Srgb, 61, 256, 64)]
+  [InlineData(TextureFormat.Bc7Srgb, 60, 256, 64)]
+  [InlineData(TextureFormat.Bc7Srgb, 68, 512, 128)]
   public void ARowIsAsLongAsWhatCompletesIt(TextureFormat format, int width, int pitch, int pixels) {
     var layout = TextureLayout.Get(format, "format");
     Assert.Equal(pitch, ImageUploadPlan.GetPitch(layout.GetRows(width, 4).RowSize));

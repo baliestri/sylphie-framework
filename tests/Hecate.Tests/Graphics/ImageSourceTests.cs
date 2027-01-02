@@ -95,6 +95,12 @@ public sealed class ImageSourceTests {
   [InlineData(TextureFormat.Rgba8Srgb, 0, 4, 0, "from 1 to 16384")]
   [InlineData(TextureFormat.Rgba8Srgb, 16385, 1, 16385 * 4, "from 1 to 16384")]
   [InlineData(TextureFormat.Rgba8Srgb, 3, 5, 59, "has 60 bytes, and not 59")]
+  [InlineData(TextureFormat.Bc7Srgb, 4, 0, 0, "from 1 to 16384")]
+  [InlineData(TextureFormat.Bc7Srgb, 4, 16388, 16388 * 4, "from 1 to 16384")]
+  [InlineData(TextureFormat.Bc7Srgb, 6, 8, 64, "multiples of 4")]
+  [InlineData(TextureFormat.Bc7Srgb, 8, 6, 64, "multiples of 4")]
+  [InlineData(TextureFormat.Bc7Srgb, 8, 8, 63, "has 64 bytes, and not 63")]
+  [InlineData(TextureFormat.Bc7Srgb, 8, 8, 256, "has 64 bytes, and not 256")] // As if it were not compressed.
   public void RefusesAPreparedTextureThatIsNotValid(TextureFormat format, int width, int height, int bytes,
     string reason) {
     var error = Assert.Throws<ArgumentOutOfRangeException>("texture",
@@ -106,7 +112,7 @@ public sealed class ImageSourceTests {
   public void RefusesAPreparedTextureWithoutWhatItNeeds() {
     Assert.Throws<ArgumentNullException>("texture", () => Prepare(null!));
     Assert.Throws<ArgumentNullException>("texture",
-      () => Prepare(new TextureData(4, 4, TextureFormat.Rgba8Srgb, null!)));
+      () => Prepare(new TextureData(4, 4, TextureFormat.Bc7Srgb, null!)));
     Assert.Throws<ArgumentOutOfRangeException>("texture",
       () => Prepare(new TextureData(4, 4, (TextureFormat)7, new byte[16])));
     Assert.Throws<ArgumentOutOfRangeException>("texture",
@@ -116,10 +122,10 @@ public sealed class ImageSourceTests {
 
   [Fact]
   public void RefusesAFormatThatTheGraphicsCardDoesNotRead() {
-    var texture = new TextureData(2, 2, TextureFormat.Rgba8Srgb, new byte[16]);
+    var texture = new TextureData(4, 4, TextureFormat.Bc7Srgb, new byte[16]);
     var error = Assert.Throws<NotSupportedException>(() => ImageSource.Create(texture, ImageFilter.Linear,
-      _ => false, "texture"));
-    Assert.Contains("Rgba8Srgb", error.Message, StringComparison.Ordinal);
+      format => format != TextureFormat.Bc7Srgb, "texture"));
+    Assert.Contains("Bc7Srgb", error.Message, StringComparison.Ordinal);
     Assert.Contains("GpuDevice.Supports", error.Message, StringComparison.Ordinal);
   }
 
@@ -129,6 +135,7 @@ public sealed class ImageSourceTests {
   /// <param name="rows">How many rows there are.</param>
   [Theory]
   [InlineData(TextureFormat.Rgba8Srgb, 48, 20)]
+  [InlineData(TextureFormat.Bc7Srgb, 48, 5)]
   public void SendsThePreparedBytesAsTheyAre(TextureFormat format, int rowSize, int rows) {
     var content = new byte[rowSize * rows];
     for (var index = 0; index < content.Length; index++) content[index] = (byte)(index * 31 + 7);
@@ -145,6 +152,14 @@ public sealed class ImageSourceTests {
       }
 
     Assert.Equal(content, sent);
+  }
+
+  /// <summary>A step has whole rows of blocks, even the least one with the widest texture.</summary>
+  [Fact]
+  public void TheWidestCompressedTextureHasARowInTheLeastStep() {
+    const int SIDE = ImageSource.GREATEST_SIDE;
+    var source = Prepare(new TextureData(SIDE, 8, TextureFormat.Bc7Srgb, new byte[SIDE * 8]));
+    Assert.Equal(new ImageRows(ImageUpload.LEAST_BYTES_PER_FRAME, 2), source.Rows);
   }
 
   /// <summary>What a texture without conversion gives is what an image gives after its own.</summary>
@@ -174,7 +189,7 @@ public sealed class ImageSourceTests {
 
   [Fact]
   public void WritingAPreparedTextureAllocatesNothing() {
-    var source = Prepare(new TextureData(256, 64, TextureFormat.Rgba8Srgb, new byte[256 * 64 * 4]));
+    var source = Prepare(new TextureData(256, 64, TextureFormat.Bc7Srgb, new byte[256 * 64]));
     var target = new byte[1024 * 16];
     Assert.Equal(0, Garbage.Measure(() => source.Write(0, 16, target, 1024)));
   }
