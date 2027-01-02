@@ -13,7 +13,7 @@ namespace Hecate.Graphics;
 ///   frames short, and more of them end sooner. Each call has the whole limit, also when there are other uploads.
 ///   Disposing before <see cref="Complete" /> releases what was sent.
 /// </remarks>
-public sealed unsafe class ImageUpload : IDisposable {
+public sealed unsafe class ImageUpload : IUpload<ImageId> {
   /// <summary>Most bytes that a call sends when nothing else is asked for.</summary>
   public const int DEFAULT_BYTES_PER_FRAME = 4 * 1024 * 1024;
 

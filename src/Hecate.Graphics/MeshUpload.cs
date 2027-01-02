@@ -14,7 +14,7 @@ namespace Hecate.Graphics;
 ///   Call <see cref="Advance" /> while it returns true, and then <see cref="Complete" />. One call per frame keeps the
 ///   frames short, and more of them end sooner. Disposing before <see cref="Complete" /> releases what was sent.
 /// </remarks>
-public sealed unsafe class MeshUpload : IDisposable {
+public sealed unsafe class MeshUpload : IUpload<MeshId> {
   /// <summary>Most bytes that a frame sends when nothing else is asked for.</summary>
   public const int DEFAULT_BYTES_PER_FRAME = 4 * 1024 * 1024;
 
