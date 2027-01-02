@@ -35,7 +35,6 @@ public sealed class VillageStage {
   private readonly MeshId[] _models;
   private readonly Occlusion _occlusion = new(Village.Buildings);
   private readonly Pane[] _panes;
-  private readonly Walker _walker;
   private float _rain;
   private float _time;
 
@@ -50,7 +49,7 @@ public sealed class VillageStage {
     ArgumentNullException.ThrowIfNull(panes);
     ArgumentNullException.ThrowIfNull(images);
     ArgumentNullException.ThrowIfNull(walker);
-    (_models, _panes, _images, _walker) = ([.. models], [.. panes], [.. images], walker);
+    (_models, _panes, _images, Walker) = ([.. models], [.. panes], [.. images], walker);
   }
 
   /// <summary>Whether it is night.</summary>
@@ -65,8 +64,11 @@ public sealed class VillageStage {
   /// <summary>The effects of the image.</summary>
   public ImageMix Image { get; } = new();
 
+  /// <summary>Who the player moves.</summary>
+  public Walker Walker { get; }
+
   /// <summary>Point that the camera must look at to see the character.</summary>
-  public Vector3 Target => _walker.Feet + new Vector3(0, EYES, 0);
+  public Vector3 Target => Walker.Feet + new Vector3(0, EYES, 0);
 
   /// <summary>Advances everything, and makes the camera follow the character.</summary>
   /// <param name="stick">Where the player points to on the screen.</param>
@@ -78,9 +80,9 @@ public sealed class VillageStage {
     // The village opens with the light of the rain, if it rains.
     _rain = _time == 0 ? GetClouds() : Easing.Damp(_rain, GetClouds(), SKY_RATE, seconds);
     _time += seconds;
-    _walker.Update(stick, camera, Village.Obstacles.AsSpan(), seconds);
+    Walker.Update(stick, camera, Village.Obstacles.AsSpan(), seconds);
     camera.Target = Vector3.Lerp(Target, camera.Target, MathF.Exp(-FOLLOW_RATE * seconds));
-    _occlusion.Update(camera, aspect, _walker.Feet, seconds);
+    _occlusion.Update(camera, aspect, Walker.Feet, seconds);
     Effects.Update(camera, aspect, seconds);
   }
 
@@ -96,7 +98,7 @@ public sealed class VillageStage {
 
     foreach (var prop in Village.Props) AddProp(frame, prop);
 
-    AddPerson(frame, camera, Person.Walker, _walker.Feet, _walker.Facing);
+    AddPerson(frame, camera, Person.Walker, Walker.Feet, Walker.Facing);
     for (var index = 0; index < Village.Villagers.Length; index++) {
       var (place, facing) = Village.Villagers[index];
       AddPerson(frame, camera, Person.FirstVillager + index, new Vector3(place.X, 0, place.Y), facing);
@@ -171,8 +173,8 @@ public sealed class VillageStage {
     _directions[(int)person] = direction;
     var (view, isMirrored) = Views.GetView(direction);
     var source = person is not Person.Walker ? Pictures.GetStand(person, view).Sample(_time)
-      : _walker.IsWalking ? Pictures.GetWalk(view).Sample(_walker.Time)
-      : Pictures.GetStand(person, view).Sample(_walker.Time);
+      : Walker.IsWalking ? Pictures.GetWalk(view).Sample(Walker.Time)
+      : Pictures.GetStand(person, view).Sample(Walker.Time);
     AddStanding(frame, camera, feet, Pictures.CharacterPixels, Pictures.GetFile(person),
       isMirrored ? Pictures.Mirror(source) : source, Vector4.One);
   }

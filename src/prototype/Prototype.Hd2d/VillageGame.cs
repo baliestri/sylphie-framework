@@ -18,8 +18,6 @@ internal sealed class VillageGame : Game {
   private const float STEP_SECONDS = 1 / 60f; // Of a capture.
   private const double WARMUP_SECONDS = 2; // Of a benchmark.
 
-  private readonly VillageCamera _camera;
-  private readonly Choices _choices;
   private readonly GameContext _context;
   private readonly Measurements? _measurements;
   private readonly VillageOptions _options;
@@ -39,29 +37,50 @@ internal sealed class VillageGame : Game {
   /// <summary>Starts to read the files.</summary>
   /// <param name="context">What the host gives.</param>
   /// <param name="options">What was asked for on the command line.</param>
-  public VillageGame(GameContext context, VillageOptions options) {
+  /// <param name="drawn">Letters and images already drawn for the window, or null to read and draw them.</param>
+  public VillageGame(GameContext context, VillageOptions options, FontAtlas? drawn = null) {
     (_context, _options) = (context, options);
     _context.Loading.Steps = 7;
     _readPictures = _context.Loading.Begin(() => Pictures.Files
       .Select(file => ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, file))).ToArray());
     _readModel = _context.Loading.Begin(() => ModelLoader.Load(Path.Combine(AppContext.BaseDirectory, Models.FILE)));
-    _readFonts = _context.Loading.Begin(ShowcaseTheme.CreateAtlas);
+    _readFonts = _context.Loading.Begin(() => drawn ?? ShowcaseTheme.CreateAtlas());
     _player = ShowcaseActions.CreatePlayer(context.Input);
-    _choices = new Choices(options);
+    Choices = new Choices(options);
     _measurements = options.BenchmarkSeconds is null ? null : new Measurements();
-    _camera = new VillageCamera { HasPerspective = options.HasPerspective };
+    Camera = new VillageCamera { HasPerspective = options.HasPerspective };
   }
+
+  /// <summary>Whether the interface moves.</summary>
+  internal bool IsAnimated { private get; init; } = true;
+
+  /// <summary>Whether the panel shows what each frame takes, which is never the same twice.</summary>
+  internal bool ShowsReadings { private get; init; } = true;
+
+  /// <summary>The camera that follows the player.</summary>
+  internal VillageCamera Camera { get; }
+
+  /// <summary>What the player chose.</summary>
+  internal Choices Choices { get; }
+
+  /// <summary>The panel, after the loading.</summary>
+  internal VillagePanel Panel => _panel!;
+
+  /// <summary>The village, after the loading.</summary>
+  internal VillageStage Stage => _stage!;
 
   /// <inheritdoc />
   public override void Load() {
     var stage = _stage = CreateStage();
-    _camera.Target = stage.Target;
-    _camera.Turn(_options.Turns);
-    _camera.Zoom(_options.Zoom);
+    Camera.Target = stage.Target;
+    Camera.Turn(_options.Turns);
+    Camera.Zoom(_options.Zoom);
     var fonts = _fonts = _context.Loading.Wait(_readFonts);
     _canvas = new Canvas(fonts);
-    _panel = new VillagePanel(fonts, _player, _choices, _readings, _context.GetLabel,
-      _options.BenchmarkSeconds is null ? _options.Panel : null);
+    _panel = new VillagePanel(fonts, _player, Choices, _readings, _context.GetLabel,
+      _options.BenchmarkSeconds is null ? _options.Panel : null) {
+      IsAnimated = IsAnimated
+    };
     var frame = new RenderFrame();
     if (_options.Capture is { } path) {
       var target = new Vector2(_options.Width, _options.Height);
@@ -77,9 +96,9 @@ internal sealed class VillageGame : Game {
 
     // With everything, so that no effect stops the village for a moment when it is turned on.
     var size = _context.Size;
-    _choices.Apply(stage, _camera);
-    frame.Projection = _camera.GetProjection(size.X / size.Y);
-    stage.FillToPrepare(frame, _camera);
+    Choices.Apply(stage, Camera);
+    frame.Projection = Camera.GetProjection(size.X / size.Y);
+    stage.FillToPrepare(frame, Camera);
     _context.Graphics.Prepare(frame);
     _context.Loading.Step();
     _context.Loading.Wait(_context.Loading.Begin(() => fonts.Update(size.Y, 0)));
@@ -111,12 +130,12 @@ internal sealed class VillageGame : Game {
 
     // Nobody changes what is measured.
     var isPlayed = _measurements is null;
-    if (isPlayed) { _choices.Respond(_player, _camera, _panel.IsPointerOver); }
+    if (isPlayed) { Choices.Respond(_player, Camera, _panel.IsPointerOver); }
 
-    _choices.Apply(_stage!, _camera);
-    _camera.Update(time.Seconds);
-    if (!_choices.IsStopped.Value) {
-      _stage!.Update(isPlayed ? _player.Read(ShowcaseActions.Walk) : Vector2.Zero, _camera, size.X / size.Y,
+    Choices.Apply(_stage!, Camera);
+    Camera.Update(time.Seconds);
+    if (!Choices.IsStopped.Value) {
+      _stage!.Update(isPlayed ? _player.Read(ShowcaseActions.Walk) : Vector2.Zero, Camera, size.X / size.Y,
         time.Seconds);
     }
   }
@@ -141,7 +160,7 @@ internal sealed class VillageGame : Game {
       Frame = time.Elapsed, Allocated = total, Preparation = sample.Preparation + statistics.Recording,
       Statistics = statistics
     };
-    if (_panel!.IsVisible) { _readings.Add(sample); }
+    if (ShowsReadings && _panel!.IsVisible) { _readings.Add(sample); }
 
     var measured = time.Total.TotalSeconds - WARMUP_SECONDS;
     if (measured > 0) { _measurements?.Add(sample); }
@@ -173,16 +192,16 @@ internal sealed class VillageGame : Game {
   ///   Advances by the same steps every time, so that what a capture shows and what a benchmark starts with do not change.
   /// </summary>
   private void Begin(VillageStage stage, Vector2 size) {
-    _camera.Update(60);
-    _choices.Apply(stage, _camera);
+    Camera.Update(60);
+    Choices.Apply(stage, Camera);
     for (var step = 1; step <= _options.CaptureMilliseconds * 60L / 1000; step++)
-      stage.Update(_options.Walk, _camera, size.X / size.Y, STEP_SECONDS);
+      stage.Update(_options.Walk, Camera, size.X / size.Y, STEP_SECONDS);
   }
 
   private void Fill(RenderFrame frame, Vector2 size) {
-    frame.View = _camera.View;
-    frame.Projection = _camera.GetProjection(size.X / size.Y);
-    _stage!.Fill(frame, _camera);
+    frame.View = Camera.View;
+    frame.Projection = Camera.GetProjection(size.X / size.Y);
+    _stage!.Fill(frame, Camera);
     if (!_panel!.IsVisible) { return; }
 
     _canvas!.Begin(size);
