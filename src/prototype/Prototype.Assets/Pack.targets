@@ -1,0 +1,57 @@
+<Project>
+  <!--
+    Builds the pack with the tool of this showcase, which runs where the build runs, and not where the showcase will. So it
+    is built without what only matters to the showcase.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Prototype.Assets.Builder/Prototype.Assets.Builder.csproj" ReferenceOutputAssembly="false" Private="false" OutputItemType="PackBuilder" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed" />
+  </ItemGroup>
+
+  <!-- The files of OriginalFiles.cs. A test compares both lists. -->
+  <ItemGroup>
+    <PackOriginal Include="../Prototype.Watermill/Assets/watermill.glb" />
+    <PackOriginal Include="../Prototype.Hd2d/Assets/Models/village.glb" />
+    <PackOriginal Include="../Fonts/VarelaRound-Regular.ttf" />
+    <PackOriginal Include="../Loading/loading.png" />
+    <PackOriginal Include="../../Hecate.UI/Symbols/*.png" />
+  </ItemGroup>
+
+  <Target Name="FindPack" DependsOnTargets="ResolveProjectReferences">
+    <PropertyGroup>
+      <PackFile>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)assets.hpak</PackFile>
+      <PackHost>$(DOTNET_HOST_PATH)</PackHost>
+      <PackHost Condition="'$(PackHost)' == ''">dotnet</PackHost>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- The format is compiled into the builder, and the module has the readers. -->
+      <PackInput Include="@(PackBuilder);@(PackBuilder->'%(RootDir)%(Directory)Hecate.Assets.dll');@(PackOriginal)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The builder replaces the file only when the new one is complete. -->
+  <Target Name="BuildPack" DependsOnTargets="FindPack" Inputs="@(PackInput)" Outputs="$(PackFile)">
+    <Exec Command="&quot;$(PackHost)&quot; exec &quot;@(PackBuilder)&quot; &quot;$(MSBuildProjectDirectory)/../..&quot; &quot;$(PackFile)&quot;" />
+  </Target>
+
+  <Target Name="AddPack" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildPack">
+    <ItemGroup>
+      <None Include="$(PackFile)" Link="assets.hpak" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <FileWrites Include="$(PackFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The symbols of the interface are in the pack, so the files that the module brings are left out. -->
+  <Target Name="DropSymbolsFromBuild" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <AllItemsFullPathWithTargetPath Remove="@(AllItemsFullPathWithTargetPath)" Condition="'%(Extension)' == '.png'" />
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_SourceItemsToCopyToOutputDirectory)" Condition="'%(Extension)' == '.png'" />
+      <_TransitiveItemsToCopyToOutputDirectory Remove="@(_TransitiveItemsToCopyToOutputDirectory)" Condition="'%(Extension)' == '.png'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="DropSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.png'" />
+    </ItemGroup>
+  </Target>
+</Project>
