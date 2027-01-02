@@ -32,6 +32,7 @@ public sealed class ImageStage {
   private readonly MeshId _floor;
   private readonly ImageId[] _images;
   private readonly MeshId[] _models;
+  private readonly PreparedImages[] _prepared;
   private readonly ImagePreset _preset;
   private float _time;
 
@@ -41,12 +42,14 @@ public sealed class ImageStage {
   ///   <see cref="Models.Sort" />, in this order.
   /// </param>
   /// <param name="images">The images of <see cref="Pictures.Files" />, in the same order.</param>
+  /// <param name="prepared">What <see cref="ImagePreset.Prepared" /> shows, from the left to the right.</param>
   /// <param name="preset">What to show.</param>
   /// <param name="cost">What the plants of <see cref="ImagePreset.Many" /> have.</param>
-  public ImageStage(IReadOnlyList<MeshId> meshes, IReadOnlyList<ImageId> images, ImagePreset preset,
-    ImageCost cost = ImageCost.Shadow) {
+  public ImageStage(IReadOnlyList<MeshId> meshes, IReadOnlyList<ImageId> images,
+    IReadOnlyList<PreparedImages> prepared, ImagePreset preset, ImageCost cost = ImageCost.Shadow) {
     ArgumentNullException.ThrowIfNull(meshes);
     ArgumentNullException.ThrowIfNull(images);
+    ArgumentNullException.ThrowIfNull(prepared);
     if (meshes.Count != 3 + Enum.GetValues<Model>().Length) {
       throw new ArgumentException("The showcase has two shapes, a floor, and its models.", nameof(meshes));
     }
@@ -56,7 +59,7 @@ public sealed class ImageStage {
     }
 
     (_box, _bulb, _floor, _models) = (meshes[0], meshes[1], meshes[2], [.. meshes.Skip(3)]);
-    (_images, _preset, _cost) = ([.. images], preset, cost);
+    (_images, _prepared, _preset, _cost) = ([.. images], [.. prepared], preset, cost);
     if (preset is not ImagePreset.Together) { return; }
 
     var fire = Matrix4x4.CreateTranslation(0, 0.3f, 0);
@@ -75,7 +78,8 @@ public sealed class ImageStage {
     => preset switch {
       ImagePreset.Clips or ImagePreset.Mask => 6,
       ImagePreset.Facing or ImagePreset.Fade => 4,
-      ImagePreset.Walk or ImagePreset.Light or ImagePreset.Together or ImagePreset.Textures => 3,
+      ImagePreset.Walk or ImagePreset.Light or ImagePreset.Together or ImagePreset.Textures
+        or ImagePreset.Prepared => 3,
       ImagePreset.Many => -3,
       var _ => 1
     };
@@ -129,6 +133,9 @@ public sealed class ImageStage {
         break;
       case ImagePreset.Textures:
         AddModels(frame, camera, sun.IsNight);
+        break;
+      case ImagePreset.Prepared:
+        AddPrepared(frame, camera);
         break;
       default:
         throw new InvalidOperationException($"{_preset} is not a preset.");
@@ -319,6 +326,23 @@ public sealed class ImageStage {
     }
 
     if (isNight) { AddLamp(frame, new Vector3(0, 1.4f, 1.2f), 7, 9); }
+  }
+
+  /// <summary>A leaf without a mask, a tree with one, and a fence, for each way of having the images.</summary>
+  private void AddPrepared(RenderFrame frame, ICamera camera) {
+    for (var index = 0; index < _prepared.Length; index++) {
+      var (fern, plants, fence) = _prepared[index];
+      var right = (index - (_prepared.Length - 1) / 2f) * 4.4f;
+      var leaf = Stand(Picture.Fern, new RectangleF(0, 0, 1, 1), GetPlace(camera, right - 1, 0), 2, Vector2.One,
+        camera);
+      frame.AddBillboard(leaf with { Image = fern, Cutoff = 0, CastsShadow = false });
+      frame.AddBillboard(Stand(Picture.Plants, Pictures.GetPlant(0), GetPlace(camera, right + 1, 0), 2,
+        Pictures.PlantPixels, camera) with {
+        Image = plants
+      });
+      var place = Matrix4x4.CreateRotationY(camera.Yaw) * Matrix4x4.CreateTranslation(GetPlace(camera, right, -1.6f));
+      frame.AddInstance(fence, new MeshInstance(place, Fade()));
+    }
   }
 
   private void AddModel(RenderFrame frame, Model model, Vector3 position, float turn)

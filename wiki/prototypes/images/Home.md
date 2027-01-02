@@ -18,6 +18,7 @@ only Python.
 | `together` | Images among fire, smoke, and glass                                    | The order of all of them, from the four sides                                      |
 | `many`     | 2000 plants                                                            | The time of a frame                                                                |
 | `textures` | A floor, and a house and a fence with `Nearest` and with `Linear`      | The holes of the fences, which their shadows have too, while they vanish           |
+| `prepared` | The same leaf, tree, and fence from a PNG, prepared, and in BC7        | The tree at the right, whose colors change while its shape stays                   |
 
 ![People in the shadow of a wall and of a post, with a lamp between them](light.png)
 
@@ -43,6 +44,29 @@ The framework draws an image where it is told to. The rest is in this showcase, 
 
 ![The fire and the houses with OrbitCamera, at the left, and with PerspectiveCamera, at the right](cameras.png)
 
+## Prepared textures
+
+`prepared` shows the same three images in three columns: from a PNG file, [prepared](../../Graphics.md#textures-prepared-before)
+without compression, and in BC7. The first two are alike. In the third one the leaf, which is large and smooth, looks the
+same, while the tree, where each pixel has a strong color, loses its dark outline in some places. Its shape and its shadow
+stay. That is why pixel art is better without compression.
+
+![A leaf, a tree, and a fence, from a PNG at the left, prepared at the center, and in BC7 at the right](prepared.png)
+
+`prepare_textures.py` prepares them, and has a small compressor for BC7 that is only an example: it uses two of the eight
+modes of the format and is slow. A game would use a tool made for that. The files in `Assets/Prepared` belong to this
+showcase, and have 16 bytes before the texture:
+
+| Bytes | Has                                   |
+| ----- | ------------------------------------- |
+| 4     | The letters `PTX1`                    |
+| 4     | Width in pixels, from the lowest byte |
+| 4     | Height in pixels                      |
+| 4     | 0 for RGBA8, or 1 for BC7             |
+
+The program asks the graphics card before it reads the files of the third column, and reads the ones without compression
+when the answer is no. `--texture rgba8` shows that case.
+
 ## The models
 
 The floor of `textures` is made in code: one rectangle that repeats an image of 16 × 16 pixels 12 times on each side. The
@@ -65,19 +89,21 @@ models="$(wslpath -w src/prototype/Prototype.Images/Assets/Models)"
 
 ## Where each thing is
 
-| To learn how to                                             | Read                                       |
-| ----------------------------------------------------------- | ------------------------------------------ |
-| Load an image with a filter                                 | `Program.cs`, and `Files` in `Pictures.cs` |
-| Divide an image and describe its clips                      | `Pictures.cs`                              |
-| Make something stand on the ground, with light and a shadow | `Stand` in `ImageStage.cs`                 |
-| Put an image on a wall, or on the ground                    | `AddFacing` in `ImageStage.cs`             |
-| Move someone and choose the frame                           | `AddWalk` in `ImageStage.cs`               |
-| Mirror an image                                             | `Mirror` in `Pictures.cs`                  |
-| Mix images with particles                                   | `AddTogether` in `ImageStage.cs`           |
-| Send a model with its images                                | `SendMeshes` in `Program.cs`               |
-| Put an image on a mesh made in code                         | `CreateFloor` in `Shapes.cs`               |
-| Give a filter and a mask to a material of Blender           | `material` in `build_models.py`            |
-| Test that the feet of every frame touch the ground          | `PicturesTests.cs` in the tests            |
+| To learn how to                                             | Read                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------- |
+| Load an image with a filter                                 | `Program.cs`, and `Files` in `Pictures.cs`           |
+| Divide an image and describe its clips                      | `Pictures.cs`                                        |
+| Choose a format and read a texture prepared before          | `ReadTextures` in `Program.cs`, and `TextureFile.cs` |
+| Prepare the colors of a texture                             | `prepare` in `prepare_textures.py`                   |
+| Make something stand on the ground, with light and a shadow | `Stand` in `ImageStage.cs`                           |
+| Put an image on a wall, or on the ground                    | `AddFacing` in `ImageStage.cs`                       |
+| Move someone and choose the frame                           | `AddWalk` in `ImageStage.cs`                         |
+| Mirror an image                                             | `Mirror` in `Pictures.cs`                            |
+| Mix images with particles                                   | `AddTogether` in `ImageStage.cs`                     |
+| Send a model with its images                                | `SendMeshes` in `Program.cs`                         |
+| Put an image on a mesh made in code                         | `CreateFloor` in `Shapes.cs`                         |
+| Give a filter and a mask to a material of Blender           | `material` in `build_models.py`                      |
+| Test that the feet of every frame touch the ground          | `PicturesTests.cs` in the tests                      |
 
 ## Modules
 
@@ -104,6 +130,7 @@ The showcase is a Windows program. From WSL, this publishes and opens it:
 | -------------------------------------------------------------- | ----------- |
 | Walk, facing, mask, fade, filter, light, clips, together, many | `1` to `9`  |
 | Textures                                                       | `0`         |
+| Prepared                                                       | `T`         |
 | Day or night                                                   | `L`         |
 | Move the sun or the moon around, and up and down               | Arrows      |
 | Less or more opacity                                           | `O`, `P`    |
@@ -125,6 +152,7 @@ program with exit code 1.
 | `--sun 90x20`          | `335x42`   | Degrees of the sun around the scene, from +Z to +X, and above the ground, from 5 to 90     |
 | `--opacity 0.5`        | `1`        | Opacity of the images with a mask and of the models, from 0 to 1                           |
 | `--cost mask`          | `shadow`   | What the plants of `many` have: `plain`, `mask`, `light`, or `shadow`                      |
+| `--texture rgba8`      | `bc7`      | Format of the third column of `prepared`: `rgba8` or `bc7`                                 |
 | `--camera perspective` | `orbit`    | `orbit` or `perspective`                                                                   |
 | `--turns 1`            | `0`        | How many 90° turns the camera starts with                                                  |
 | `--zoom -3`            | `0`        | Meters that the camera starts zoomed in, or out when negative, from the zoom of the preset |
@@ -162,7 +190,7 @@ scene, the ambient occlusion, and the shadows. Nothing is allocated in a frame.
 
 ## Making the images again
 
-`build_images.py` draws every image of `Assets` and uses nothing but the standard library of Python. The people are written
+`build_images.py` draws every image of `Assets`, prepares three of them for `Assets/Prepared`, and uses nothing but the standard library of Python. The people are written
 in it as letters, one for each color:
 
 ```bash

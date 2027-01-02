@@ -135,6 +135,7 @@ A row is added in the same change that makes a showcase use what it describes.
 | [Light](../Graphics.md#light-on-billboards) and [shadows](../Graphics.md#shadows-of-billboards) on images   | [Images](images/Home.md)       |
 | Pixel art, with the [filter](../Graphics.md#images) of each image                                           | [Images](images/Home.md)       |
 | [Textures](../Graphics.md#textures) on meshes, with parts of an image, repetition, and masks                | [Images](images/Home.md)       |
+| [Textures prepared before](../Graphics.md#textures-prepared-before), in RGBA8 and in BC7                    | [Images](images/Home.md)       |
 | The [statistics](../Graphics.md#rendering) of a frame                                                       | [Particles](particles/Home.md) |
 | The overlay and its image                                                                                   | [Interface](interface/Home.md) |
 | [Capture](../Graphics.md#rendering) to PNG                                                                  | [Lighting](lighting/Home.md)   |

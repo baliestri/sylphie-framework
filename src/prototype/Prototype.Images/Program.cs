@@ -19,17 +19,21 @@ try {
   var options = ImageOptions.Parse(args);
   using var window = new SdlWindow(options.Width, options.Height, "Hecate - Images", true);
   var input = new InputState();
-  var loading = new LoadingScreen(window, input, 4, options.Capture is null && options.BenchmarkSeconds is null);
+  var loading = new LoadingScreen(window, input, 6, options.Capture is null && options.BenchmarkSeconds is null);
   var readPictures = loading.Begin(() => Pictures.Files.Select(picture => (picture.Filter,
     Data: ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, "Assets", picture.File)))).ToArray());
   var readModel = loading.Begin(() => ModelLoader.Load(Path.Combine(AppContext.BaseDirectory, "Assets", "Models",
     Models.FILE)));
   using var device = loading.CreateDevice();
+  // A game chooses before it reads, so it never loads what the graphics card does not read.
+  var format = device.Supports(options.Texture) ? options.Texture : TextureFormat.Rgba8Srgb;
+  var readPlain = loading.Begin(() => ReadTextures(TextureFormat.Rgba8Srgb));
+  var readCompressed = loading.Begin(() => ReadTextures(format));
   using var renderer = loading.CreateRenderer(device);
   var pictures = loading.Wait(readPictures);
   var images = pictures.Select(picture => renderer.AddImage(picture.Data, picture.Filter)).ToArray();
   loading.Step();
-  var meshes = SendMeshes();
+  var (meshes, prepared) = SendMeshes();
   loading.Step();
   var frame = new RenderFrame();
   var sun = options.Sun;
@@ -53,7 +57,7 @@ try {
   if (!loading.Finish()) { return 0; }
 
   var presets = Enum.GetValues<ImagePreset>();
-  Console.WriteLine($"1 to 9, and 0: {string.Join(", ", presets).ToLowerInvariant()}. L: day or night. " +
+  Console.WriteLine($"1 to 9, 0, and T: {string.Join(", ", presets).ToLowerInvariant()}. L: day or night. " +
                     "Left, right, up, down: move the sun. O, P: opacity. Q, E: turn. Wheel: zoom. " +
                     "K: change the camera. Space: stop the time. Escape: close.");
   var measurements = new Measurements();
@@ -84,8 +88,10 @@ try {
 
     var seconds = MathF.Min((float)elapsed.TotalSeconds, 0.1f);
     for (var index = 0; index < presets.Length; index++)
-      // The key after the one of the 9 is the 0.
-      if (input.WasPressed(Key.Digit0 + (index + 1) % 10)) { (stage, cameras) = Start(presets[index], stage.Opacity); }
+      // The key after the one of the 9 is the 0, and there are no more numbers after it.
+      if (input.WasPressed(index < 10 ? Key.Digit0 + (index + 1) % 10 : Key.T)) {
+        (stage, cameras) = Start(presets[index], stage.Opacity);
+      }
 
     if (input.WasPressed(Key.L)) { sun = sun with { IsNight = !sun.IsNight }; }
 
@@ -119,17 +125,46 @@ try {
     };
   }
 
-  IReadOnlyList<MeshId> SendMeshes() {
+  // Only the format that will be used is read.
+  TextureData[] ReadTextures(TextureFormat read) {
+    return [
+      .. Enum.GetValues<PreparedPicture>().Select(picture =>
+      {
+        var name = TextureFile.GetName(picture, read);
+        return TextureFile.Read(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Assets", "Prepared", name)),
+          name);
+      })
+    ];
+  }
+
+  // Images of all the kinds are the same for the renderer from here on.
+  PreparedImages SendTextures(TextureData[] textures, MeshData fence) {
+    var fern = renderer.AddImage(textures[(int)PreparedPicture.Fern]);
+    using var sharp = renderer.BeginImageUpload([
+      textures[(int)PreparedPicture.Plants], textures[(int)PreparedPicture.Fence]
+    ], ImageFilter.Nearest);
+    loading.Send(sharp.Advance);
+    var others = sharp.Complete();
+    return new PreparedImages(fern, others[0], renderer.AddMesh(fence, others[1]));
+  }
+
+  (IReadOnlyList<MeshId> Meshes, PreparedImages[] Prepared) SendMeshes() {
     var model = loading.Wait(readModel);
-    using var upload = renderer.BeginUpload(Models.Sort(model), [.. model.Images.Select(renderer.AddImage)]);
+    var models = Models.Sort(model);
+    using var upload = renderer.BeginUpload(models, [.. model.Images.Select(renderer.AddImage)]);
     while (upload.Advance()) {
       // They are small enough for the window to wait.
     }
 
-    return [
+    MeshId[] sent = [
       .. Shapes.CreateAll().Select(renderer.AddMesh),
       renderer.AddMesh(Shapes.CreateFloor(), images[(int)Picture.Tiles]), .. upload.Complete()
     ];
+    var fence = models[(int)Model.Fence];
+    return (sent, [
+      new PreparedImages(images[(int)Picture.Fern], images[(int)Picture.Plants], sent[3 + (int)Model.Fence]),
+      SendTextures(loading.Wait(readPlain), fence), SendTextures(loading.Wait(readCompressed), fence)
+    ]);
   }
 
   // Both cameras receive the same commands, so going from one to the other keeps the turn and the zoom.
@@ -138,7 +173,7 @@ try {
     ICamera[] views = [new OrbitCamera { Target = target }, new PerspectiveCamera { Target = target }];
     foreach (var view in views) view.Zoom(ImageStage.GetDefaultZoom(preset));
 
-    return (new ImageStage(meshes, images, preset, options.Cost) { Opacity = opacity }, views);
+    return (new ImageStage(meshes, images, prepared, preset, options.Cost) { Opacity = opacity }, views);
   }
 
   void PrepareFrame(float aspect) {

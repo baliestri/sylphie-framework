@@ -639,7 +639,8 @@ an image like any other, for billboards and for meshes.
 | `Rgba8Srgb`     | Red, green, blue, and alpha, with a byte of each | 16 MB                | Any, from 1 to 16,384 |
 | `Bc7Srgb`       | Blocks of 4 × 4 pixels, with 16 bytes each       | 4 MB                 | Multiples of 4        |
 
-Hecate has no file format for them and does not compress them: both belong to the tool of the game.
+Hecate has no file format for them and does not compress them: both belong to the tool of the game. The
+[images showcase](prototypes/images/Home.md#prepared-textures) has a small example of each.
 
 **The colors have to be prepared in one way**, in both formats: the color becomes linear, is multiplied by the alpha, and
 is encoded in sRGB again. The alpha does not change. This complete program does it with one pixel:

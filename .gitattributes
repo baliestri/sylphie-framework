@@ -23,3 +23,5 @@
 *.glb binary
 *.wav binary
 *.ogg binary
+*.rgba8 binary
+*.bc7 binary

@@ -11,6 +11,11 @@ public sealed class ImageStageTests {
   private readonly static MeshId[] _meshes =
     [.. Enumerable.Range(0, 3 + Enum.GetValues<Model>().Length).Select(index => new MeshId(index))];
 
+  private readonly static PreparedImages[] _prepared = [
+    new(new ImageId(20), new ImageId(21), new MeshId(20)), new(new ImageId(22), new ImageId(23), new MeshId(21)),
+    new(new ImageId(24), new ImageId(25), new MeshId(22))
+  ];
+
   private readonly static Sunlight _sun = new(335, 42);
   private readonly RenderFrame _frame = new();
   private ICamera _camera = new OrbitCamera();
@@ -164,15 +169,33 @@ public sealed class ImageStageTests {
     });
   }
 
+  /// <summary>Only the images change from one column to the next, so any other difference comes from them.</summary>
+  [Fact]
+  public void EachWayOfHavingTheImagesShowsTheSame() {
+    Fill(Create(ImagePreset.Prepared));
+    var found = _frame.Billboards.ToArray();
+    Assert.Equal(_prepared.Length * 2, found.Length);
+    for (var index = 0; index < _prepared.Length; index++) {
+      var (fern, plants, fence) = _prepared[index];
+      Assert.Equal((fern, plants), (found[index * 2].Image, found[index * 2 + 1].Image));
+      Assert.Equal((0, 0.5f), (found[index * 2].Cutoff, found[index * 2 + 1].Cutoff));
+      for (var part = 0; part < 2; part++)
+        Assert.Equal(found[part] with { Position = default, Image = null },
+          found[index * 2 + part] with { Position = default, Image = null });
+
+      Assert.Equal(1, _frame.GetInstances(fence).Length);
+    }
+  }
+
   [Fact]
   public void NeedsAllTheMeshesAndImages() {
     Assert.Throws<ArgumentException>(()
-      => new ImageStage(new MeshId[2], new ImageId[Pictures.Files.Count], ImagePreset.Walk));
-    Assert.Throws<ArgumentException>(() => new ImageStage(_meshes, [], ImagePreset.Walk));
+      => new ImageStage(new MeshId[2], new ImageId[Pictures.Files.Count], _prepared, ImagePreset.Walk));
+    Assert.Throws<ArgumentException>(() => new ImageStage(_meshes, [], _prepared, ImagePreset.Walk));
   }
 
   private static ImageStage Create(ImagePreset preset, ImageCost cost = ImageCost.Shadow)
-    => new(_meshes, new ImageId[Pictures.Files.Count], preset, cost);
+    => new(_meshes, new ImageId[Pictures.Files.Count], _prepared, preset, cost);
 
   private void Turn() {
     _camera.Turn(1);
