@@ -10,13 +10,20 @@ namespace Hecate.Tests.Prototypes;
 internal static partial class ShowcaseRules {
   private const string PREFIX = "Prototype.";
 
+  /// <summary>
+  ///   End of the name of a tool that prepares files while its showcase is built. It has no page and no tests of its own,
+  ///   because the ones of the showcase have it too.
+  /// </summary>
+  private const string TOOL = ".Builder";
+
   /// <summary>What the showcases share: their font, and the screen that they load behind.</summary>
   private readonly static string[] _shared = ["Fonts", "Loading"];
 
   private readonly static string[] _gameTerms =
     ["furniture", "inventory", "room", "social", "mobília", "inventário", "sala"];
 
-  private readonly static string[] _textFiles = ["*.cs", "*.csproj", "*.md", "*.py", "*.sh", "*.txt"];
+  private readonly static string[] _textFiles =
+    ["*.cs", "*.csproj", "*.md", "*.props", "*.py", "*.sh", "*.targets", "*.txt"];
 
   /// <summary>Returns one sentence per broken rule, or nothing when every showcase follows them.</summary>
   public static IReadOnlyList<string> Check(string root) {
@@ -33,7 +40,8 @@ internal static partial class ShowcaseRules {
         continue;
       }
 
-      CheckShowcase(root, name, solution, problems);
+      if (name.EndsWith(TOOL, StringComparison.Ordinal)) { CheckTool(root, name, solution, problems); }
+      else { CheckShowcase(root, name, solution, problems); }
     }
 
     return problems;
@@ -46,13 +54,18 @@ internal static partial class ShowcaseRules {
     var wiki = Path.Combine(root, "wiki", "prototypes", feature.ToLowerInvariant());
     var page = Path.Combine(wiki, "Home.md");
 
-    var references = ReadReferences(Path.Combine(source, $"{name}.csproj"));
-    foreach (var other in references.Where(reference => !IsModule(reference)))
-      problems.Add($"{name} references {other}, which is not a module.");
+    var references = ReadReferences(source);
+    var tool = name + TOOL;
+    foreach (var (other, isCode) in references.Where(reference => !IsModule(reference.Name)))
+      if (!string.Equals(other, tool, StringComparison.Ordinal)) {
+        problems.Add($"{name} references {other}, which is not a module.");
+      }
+      else if (isCode) { problems.Add($"{name} uses the code of {other}, which should only run in the build."); }
 
     if (File.Exists(page)) {
       var listed = ReadModules(page);
-      var used = references.Where(IsModule).Select(reference => reference["Hecate.".Length..]).ToArray();
+      var used = references.Where(reference => IsModule(reference.Name))
+        .Select(reference => reference.Name["Hecate.".Length..]).ToArray();
       foreach (var module in used.Except(listed, StringComparer.Ordinal))
         problems.Add($"{name} references {module}, which its page does not list.");
 
@@ -61,20 +74,39 @@ internal static partial class ShowcaseRules {
     }
     else { problems.Add($"{name} has no page at wiki/prototypes/{feature.ToLowerInvariant()}/Home.md."); }
 
-    var testProject = Path.Combine(tests, $"{name}.Tests.csproj");
-    if (File.Exists(testProject)) {
-      foreach (var other in ReadReferences(testProject).Where(reference
-                 => !IsModule(reference) && !string.Equals(reference, name, StringComparison.Ordinal)))
+    if (File.Exists(Path.Combine(tests, $"{name}.Tests.csproj"))) {
+      string[] own = [name, tool];
+      foreach (var (other, _) in ReadReferences(tests).Where(reference
+                 => !IsModule(reference.Name) && !own.Contains(reference.Name, StringComparer.Ordinal)))
         problems.Add($"{name}.Tests references {other}, which is another prototype.");
     }
     else { problems.Add($"{name} has no tests at tests/{name}.Tests."); }
 
-    foreach (var project in new[] { $"src/prototype/{name}/{name}.csproj", $"tests/{name}.Tests/{name}.Tests.csproj" })
-      if (!solution.Contains($"\"{project}\"", StringComparison.Ordinal)) {
-        problems.Add($"{project} is not in Hecate.slnx.");
-      }
+    CheckSolution(solution, problems, $"src/prototype/{name}/{name}.csproj", $"tests/{name}.Tests/{name}.Tests.csproj");
+    CheckTerms(root, problems, source, tests, wiki);
+  }
 
-    foreach (var file in new[] { source, tests, wiki }.Where(Directory.Exists).SelectMany(ListTextFiles)) {
+  /// <summary>A tool can only use modules, so nothing goes around in circles.</summary>
+  private static void CheckTool(string root, string name, string solution, List<string> problems) {
+    var source = Path.Combine(root, "src", "prototype", name);
+    var showcase = name[..^TOOL.Length];
+    if (!File.Exists(Path.Combine(root, "src", "prototype", showcase, $"{showcase}.csproj"))) {
+      problems.Add($"{name} is the tool of {showcase}, which does not exist.");
+    }
+
+    foreach (var (other, _) in ReadReferences(source).Where(reference => !IsModule(reference.Name)))
+      problems.Add($"{name} references {other}, which is not a module.");
+
+    CheckSolution(solution, problems, $"src/prototype/{name}/{name}.csproj");
+    CheckTerms(root, problems, source);
+  }
+
+  private static void CheckSolution(string solution, List<string> problems, params string[] projects)
+    => problems.AddRange(projects.Where(project => !solution.Contains($"\"{project}\"", StringComparison.Ordinal))
+      .Select(project => $"{project} is not in Hecate.slnx."));
+
+  private static void CheckTerms(string root, List<string> problems, params string[] directories) {
+    foreach (var file in directories.Where(Directory.Exists).SelectMany(ListTextFiles)) {
       var text = File.ReadAllText(file);
       foreach (var term in _gameTerms.Where(term => text.Contains(term, StringComparison.OrdinalIgnoreCase)))
         problems.Add(
@@ -85,13 +117,14 @@ internal static partial class ShowcaseRules {
   private static bool IsModule(string reference)
     => reference.StartsWith("Hecate.", StringComparison.Ordinal);
 
-  private static string[] ReadReferences(string project)
-    => File.Exists(project)
-      ? [
-        .. XDocument.Load(project).Descendants("ProjectReference")
-          .Select(element => Path.GetFileNameWithoutExtension(element.Attribute("Include")!.Value.Replace('\\', '/')))
-      ]
-      : [];
+  /// <summary>Returns what the project in a directory references, and whether it uses the code of each one.</summary>
+  private static (string Name, bool IsCode)[] ReadReferences(string directory)
+    => [
+      .. new[] { "*.csproj", "*.targets", "*.props" }.SelectMany(pattern => Directory.GetFiles(directory, pattern))
+        .SelectMany(file => XDocument.Load(file).Descendants("ProjectReference"))
+        .Select(element => (Path.GetFileNameWithoutExtension(element.Attribute("Include")!.Value.Replace('\\', '/')),
+          element.Attribute("ReferenceOutputAssembly")?.Value is not "false"))
+    ];
 
   /// <summary>The modules are the links in the first column of the table under the <c>## Modules</c> heading.</summary>
   private static string[] ReadModules(string page) {
