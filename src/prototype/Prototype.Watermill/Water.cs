@@ -41,7 +41,7 @@ internal sealed class Water {
   private readonly MeshId[] _reflections;
   private readonly MeshId _wheel;
 
-  public Water(SceneRenderer renderer, ModelData model, ImageId[] images, Vector3 sun) {
+  public Water(IGraphicsResources graphics, ModelData model, ImageId[] images, Vector3 sun) {
     var meshes = model.Meshes;
     var groups = model.Nodes.Where(node => node.Mesh is not null && node.Name is not "Wheel")
       .GroupBy(node => meshes[node.Mesh.GetValueOrDefault()].Image.GetValueOrDefault());
@@ -50,11 +50,11 @@ internal sealed class Water {
       from picture in groups
       let mesh = Reflect(picture.Select(node => (meshes[node.Mesh.GetValueOrDefault()], node.World)), sun)
       where mesh.Indices.Length > 0
-      select renderer.AddMesh(mesh, images[picture.Key])
+      select graphics.AddMesh(mesh, images[picture.Key])
     ];
     var wheel = meshes.First(mesh => mesh.Name is "Wheel");
-    _wheel = renderer.AddMesh(Flip(wheel), images[wheel.Image.GetValueOrDefault()]);
-    _lines = renderer.AddImage(ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, FILE)), ImageFilter.Nearest);
+    _wheel = graphics.AddMesh(Flip(wheel), images[wheel.Image.GetValueOrDefault()]);
+    _lines = graphics.AddImage(ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, FILE)), ImageFilter.Nearest);
   }
 
   /// <param name="frame">Frame that shows the water.</param>

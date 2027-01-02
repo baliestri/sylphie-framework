@@ -76,29 +76,29 @@ use, prepared or not, and the first press of `D` or `L` there creates it again.
 
 ## Where each thing is
 
-| To learn how to                                             | Read                                                 |
-| ----------------------------------------------------------- | ---------------------------------------------------- |
-| Give the effects to a frame                                 | `Fill` in `EffectMix.cs`                             |
-| Turn an effect off and on again with the values that it had | `Toggle` in `EffectMix.cs`                           |
-| Start the fog at what the camera looks at                   | `mix` in `Program.cs`, which uses `Distance`         |
-| Keep sharp what the camera looks at                         | `_focus` in `EffectMix.cs`, with the same `Distance` |
-| Keep both of them there while the camera zooms              | `Follow` in `EffectMix.cs`                           |
-| Go from one camera to another                               | `CreateCameras` in `Program.cs`                      |
-| Choose the shape of the blur                                | `Fill` in `EffectMix.cs`, and `ShapePanel.cs`        |
-| Make lights that show the shape of the blur                 | `AddLights` in `EffectStage.cs`                      |
-| Make a night of a day, little by little                     | `GetGrading` in `EffectMix.cs`                       |
-| Make a color table in code                                  | `Looks.cs`                                           |
-| Go from one color table to another, and to none             | `GetLookup` in `TableCycle.cs`                       |
-| Make something bright enough to glow                        | `FillBloom` in `EffectStage.cs`                      |
-| Choose a light that shows the occlusion                     | `FillOcclusion` in `EffectStage.cs`                  |
-| Change the resolution, and say which one is drawn           | `ResolutionPanel.cs`                                 |
-| Prepare the effects that are off before a key needs them    | `FillToPrepare` in `EffectMix.cs`, and `Program.cs`  |
-| Release what the effects of the scene before needed         | `isNewScene` in `Program.cs`                         |
-| Move the top of the air without a jump                      | `RaiseAir` in `EffectMix.cs`                         |
-| Choose a light that shows beams, and a shade for lanterns   | `FillAir` in `EffectStage.cs`                        |
-| Put something sharp and transparent over a blurred ground   | `AddTall` in `EffectStage.cs`                        |
-| Mix all that can be transparent                             | `AddTogether` in `EffectStage.cs`                    |
-| Draw an image in code, for a mask and for smoke             | `Pictures.cs`                                        |
+| To learn how to                                             | Read                                                              |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| Give the effects to a frame                                 | `Fill` in `EffectMix.cs`                                          |
+| Turn an effect off and on again with the values that it had | `Toggle` in `EffectMix.cs`                                        |
+| Start the fog at what the camera looks at                   | `Fill` in `EffectsGame.cs`, which uses `Distance`                 |
+| Keep sharp what the camera looks at                         | `_focus` in `EffectMix.cs`, with the same `Distance`              |
+| Keep both of them there while the camera zooms              | `Follow` in `EffectMix.cs`                                        |
+| Go from one camera to another                               | `CreateCameras` in `EffectsGame.cs`                               |
+| Choose the shape of the blur                                | `Fill` in `EffectMix.cs`, and `ShapePanel.cs`                     |
+| Make lights that show the shape of the blur                 | `AddLights` in `EffectStage.cs`                                   |
+| Make a night of a day, little by little                     | `GetGrading` in `EffectMix.cs`                                    |
+| Make a color table in code                                  | `Looks.cs`                                                        |
+| Go from one color table to another, and to none             | `GetLookup` in `TableCycle.cs`                                    |
+| Make something bright enough to glow                        | `FillBloom` in `EffectStage.cs`                                   |
+| Choose a light that shows the occlusion                     | `FillOcclusion` in `EffectStage.cs`                               |
+| Change the resolution, and say which one is drawn           | `ResolutionPanel.cs`                                              |
+| Prepare the effects that are off before a key needs them    | `FillToPrepare` in `EffectMix.cs`, and `Load` in `EffectsGame.cs` |
+| Release what the effects of the scene before needed         | `_isNewScene` in `EffectsGame.cs`                                 |
+| Move the top of the air without a jump                      | `RaiseAir` in `EffectMix.cs`                                      |
+| Choose a light that shows beams, and a shade for lanterns   | `FillAir` in `EffectStage.cs`                                     |
+| Put something sharp and transparent over a blurred ground   | `AddTall` in `EffectStage.cs`                                     |
+| Mix all that can be transparent                             | `AddTogether` in `EffectStage.cs`                                 |
+| Draw an image in code, for a mask and for smoke             | `Pictures.cs`                                                     |
 
 ## Modules
 
@@ -109,7 +109,7 @@ use, prepared or not, and the first press of `D` or `L` there creates it again.
 | [Assets](../../Assets.md)     | The meshes, the images, and the color tables            |
 | [UI](../../UI.md)             | The text and the squares over the scene                 |
 | [Core](../../Core.md)         | Linear colors                                           |
-| [Platform](../../Platform.md) | The window                                              |
+| [Hosting](../../Hosting.md)   | The window, the loading, and the frames                 |
 | [Input](../../Input.md)       | The keys below                                          |
 
 ## Running

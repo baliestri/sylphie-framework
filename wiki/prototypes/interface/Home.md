@@ -32,33 +32,33 @@ The menu separates them in what everything uses, the controls, and examples made
 
 ## Where each thing is
 
-| To learn how to                                                      | Read                                                      |
-| -------------------------------------------------------------------- | --------------------------------------------------------- |
-| Compose a screen with a menu and pages that come and go              | `InterfaceStage.cs`                                       |
-| Define styles, their states, transitions, and motions in one place   | `ShowcaseTheme.cs`                                        |
-| Use corners, gradients, shadows, and glows                           | `SurfacesPage.cs`, and `Card` in `ShowcaseTheme.cs`       |
-| Cut something, show a part of a turn, or take its color              | The cuts in `SurfacesPage.cs`                             |
-| Put a text over a scene, with an outline or a shadow                 | `Outlined`, `Shaded`, and `Glowing` in `ShowcaseTheme.cs` |
-| Put colors and images in the middle of a sentence                    | `DescribeNotes` in `TextPage.cs`                          |
-| Connect texts and controls to signals                                | `ButtonsPage.cs`                                          |
-| Change a number or a choice, and show it in a bar                    | `ValuesPage.cs`                                           |
-| Put a slider beside a button                                         | `OnConfirm` in `ValuesPage.cs`                            |
-| Save an option only at the end of a change                           | `SettingsPage.cs`                                         |
-| Ask something before going on                                        | `ConfirmDialog.cs`                                        |
-| Place elements, and show a list whose rows slide to their new places | `LayoutPage.cs`                                           |
-| Keep a list apart from the screen that shows it                      | `ShapeList.cs`                                            |
-| Give an element an action of its own, such as removing a row         | `ComposeRow` in `LayoutPage.cs`                           |
-| Write in a field, with a limit and a counter                         | `TextPage.cs`                                             |
-| Give a keyboard to who uses a controller, with its commands          | `ShowcaseKeyboard.cs`                                     |
-| Ask the window for typed text                                        | The loop in `Program.cs`                                  |
-| Carry something from one place to another                            | `ComposeSlot` in `DragPage.cs`                            |
-| Keep the state of a game apart from the interface                    | `HudState.cs`                                             |
-| Show a bar, notices that end, and a name over a place of the window  | `HudPage.cs`                                              |
-| Show how long an action takes to be ready                            | `ComposeAction` in `HudPage.cs`, and `HudState.cs`        |
-| Make a round map that cuts what passes its edge                      | `ComposeMap` in `HudPage.cs`                              |
-| Draw a game behind the interface                                     | `Draw` in `InterfaceStage.cs` and `HudField.cs`           |
-| Load fonts, pictures, and symbols while the window opens             | `InterfaceFiles.cs`, and the start of `Program.cs`        |
-| Test a screen without a window                                       | `TestPlayer.cs` in the tests                              |
+| To learn how to                                                      | Read                                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Compose a screen with a menu and pages that come and go              | `InterfaceStage.cs`                                            |
+| Define styles, their states, transitions, and motions in one place   | `ShowcaseTheme.cs`                                             |
+| Use corners, gradients, shadows, and glows                           | `SurfacesPage.cs`, and `Card` in `ShowcaseTheme.cs`            |
+| Cut something, show a part of a turn, or take its color              | The cuts in `SurfacesPage.cs`                                  |
+| Put a text over a scene, with an outline or a shadow                 | `Outlined`, `Shaded`, and `Glowing` in `ShowcaseTheme.cs`      |
+| Put colors and images in the middle of a sentence                    | `DescribeNotes` in `TextPage.cs`                               |
+| Connect texts and controls to signals                                | `ButtonsPage.cs`                                               |
+| Change a number or a choice, and show it in a bar                    | `ValuesPage.cs`                                                |
+| Put a slider beside a button                                         | `OnConfirm` in `ValuesPage.cs`                                 |
+| Save an option only at the end of a change                           | `SettingsPage.cs`                                              |
+| Ask something before going on                                        | `ConfirmDialog.cs`                                             |
+| Place elements, and show a list whose rows slide to their new places | `LayoutPage.cs`                                                |
+| Keep a list apart from the screen that shows it                      | `ShapeList.cs`                                                 |
+| Give an element an action of its own, such as removing a row         | `ComposeRow` in `LayoutPage.cs`                                |
+| Write in a field, with a limit and a counter                         | `TextPage.cs`                                                  |
+| Give a keyboard to who uses a controller, with its commands          | `ShowcaseKeyboard.cs`                                          |
+| Ask the window for typed text                                        | `Update` in `InterfaceGame.cs`                                 |
+| Carry something from one place to another                            | `ComposeSlot` in `DragPage.cs`                                 |
+| Keep the state of a game apart from the interface                    | `HudState.cs`                                                  |
+| Show a bar, notices that end, and a name over a place of the window  | `HudPage.cs`                                                   |
+| Show how long an action takes to be ready                            | `ComposeAction` in `HudPage.cs`, and `HudState.cs`             |
+| Make a round map that cuts what passes its edge                      | `ComposeMap` in `HudPage.cs`                                   |
+| Draw a game behind the interface                                     | `Draw` in `InterfaceStage.cs` and `HudField.cs`                |
+| Load fonts, pictures, and symbols while the window opens             | `InterfaceFiles.cs`, and the constructor of `InterfaceGame.cs` |
+| Test a screen without a window                                       | `TestPlayer.cs` in the tests                                   |
 
 ## Loading
 
@@ -77,7 +77,7 @@ the [atlas](../../UI.md#fonts-and-images-from-anywhere).
 | [UI](../../UI.md)             | The [screens](../../Screens.md) and everything in them         |
 | [Core](../../Core.md)         | The signals that tell the interface what changed               |
 | [Input](../../Input.md)       | The devices, the typed text, and the action that removes a row |
-| [Platform](../../Platform.md) | The window and its events                                      |
+| [Hosting](../../Hosting.md)   | The window, the loading, the frames, and the typed text        |
 | [Graphics](../../Graphics.md) | The renderer and the capture                                   |
 | [Engine](../../Engine.md)     | Sending the interface to the renderer                          |
 | [Assets](../../Assets.md)     | Reading the font, the pictures, and the symbols                |

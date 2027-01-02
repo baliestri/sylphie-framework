@@ -46,6 +46,8 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
   /// <param name="device">Device to draw with, which accepts one renderer.</param>
   /// <param name="shaderDirectory">Directory of the compiled shaders.</param>
   /// <exception cref="AssetException">A shader is missing or is not valid.</exception>
+  [SuppressMessage("ReSharper", "UnusedMember.Global",
+    Justification = "For a program without Hecate.Hosting, which creates it in parts.")]
   public SceneRenderer(GpuDevice device, string shaderDirectory) : this(device, shaderDirectory, TimeSpan.MaxValue) { }
 
   /// <summary>Creates what does not take long, and then the rest until the time passes.</summary>

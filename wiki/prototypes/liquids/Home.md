@@ -50,7 +50,7 @@ are made in code. Its only file is the font of the panel.
 | Make a ground with a place for the water                     | `GetHeight` and `CreateGround` in `Shapes.cs` |
 | Make a surface with its coordinates in meters                | `CreateSurface` in `Shapes.cs`                |
 | Draw an image that repeats itself, in code                   | `CreateCrust` in `Shapes.cs`                  |
-| Prepare the liquids for each effect that the player turns on | `Program.cs`, before the loop                 |
+| Prepare the liquids for each effect that the player turns on | `Load` in `LiquidsGame.cs`                    |
 
 ## Modules
 
@@ -61,7 +61,7 @@ are made in code. Its only file is the font of the panel.
 | [Assets](../../Assets.md)       | The meshes and the images made in code, the font  |
 | [Core](../../Core.md)           | Linear colors                                     |
 | [Particles](../../Particles.md) | The drops of the fall                             |
-| [Platform](../../Platform.md)   | The window                                        |
+| [Hosting](../../Hosting.md)     | The window, the loading, and the frames           |
 | [Input](../../Input.md)         | The keys below                                    |
 | [UI](../../UI.md)               | The panel                                         |
 

@@ -100,10 +100,10 @@ assets="$(wslpath -w src/prototype/Prototype.Watermill/Assets)"
 
 ## Modules
 
-| Module                        | Used for                             |
-| ----------------------------- | ------------------------------------ |
-| [Assets](../../Assets.md)     | The images and the models            |
-| [Engine](../../Engine.md)     | The cameras                          |
-| [Graphics](../../Graphics.md) | Everything on the screen             |
-| [Input](../../Input.md)       | The keys that turn things on and off |
-| [Platform](../../Platform.md) | The window                           |
+| Module                        | Used for                                |
+| ----------------------------- | --------------------------------------- |
+| [Assets](../../Assets.md)     | The images and the models               |
+| [Engine](../../Engine.md)     | The cameras                             |
+| [Graphics](../../Graphics.md) | Everything on the screen                |
+| [Input](../../Input.md)       | The keys that turn things on and off    |
+| [Hosting](../../Hosting.md)   | The window, the loading, and the frames |

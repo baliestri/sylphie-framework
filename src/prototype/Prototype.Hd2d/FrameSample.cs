@@ -13,7 +13,7 @@ public readonly record struct FrameSample {
   public TimeSpan Frame { get; init; }
 
   /// <summary>
-  ///   Time that the CPU took to prepare the frame, from the input to the commands, without waiting for the screen.
+  ///   Time that the CPU took to prepare the frame, from the update to the commands, without waiting for the screen.
   /// </summary>
   public TimeSpan Preparation { get; init; }
 

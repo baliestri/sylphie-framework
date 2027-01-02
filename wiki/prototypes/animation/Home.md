@@ -8,15 +8,15 @@ to the next. The one on the red stand is sampled, so it jumps to the next clip.
 
 ## Where each thing is
 
-| To learn how to                                   | Read                                     |
-| ------------------------------------------------- | ---------------------------------------- |
-| Load a `.glb` and send its meshes to the renderer | The beginning of `Program.cs`            |
-| Make a skeleton and find clips by their names     | `PuppetModel.cs`                         |
-| Get the pose of a clip at any time                | `SampledPuppet.cs`                       |
-| Play clips and fade from one to the next          | `PuppetStage.cs`                         |
-| Change the speed of an animation, or stop it      | `Advance` and `Step` in `PuppetStage.cs` |
-| Draw each block at the place of its joint         | `Draw` in `PuppetModel.cs`               |
-| Draw or capture a frame                           | `PrepareFrame` in `Program.cs`           |
+| To learn how to                                   | Read                                       |
+| ------------------------------------------------- | ------------------------------------------ |
+| Load a `.glb` and send its meshes to the renderer | `Load` in `AnimationGame.cs`               |
+| Make a skeleton and find clips by their names     | `PuppetModel.cs`                           |
+| Get the pose of a clip at any time                | `SampledPuppet.cs`                         |
+| Play clips and fade from one to the next          | `PuppetStage.cs`                           |
+| Change the speed of an animation, or stop it      | `Advance` and `Step` in `PuppetStage.cs`   |
+| Draw each block at the place of its joint         | `Draw` in `PuppetModel.cs`                 |
+| Draw or capture a frame                           | `Fill` and `Capture` in `AnimationGame.cs` |
 
 ## Modules
 
@@ -27,7 +27,7 @@ to the next. The one on the red stand is sampled, so it jumps to the next clip.
 | [Graphics](../../Graphics.md)   | The renderer and the capture              |
 | [Engine](../../Engine.md)       | The isometric camera                      |
 | [Core](../../Core.md)           | Linear colors                             |
-| [Platform](../../Platform.md)   | The window                                |
+| [Hosting](../../Hosting.md)     | The window, the loading, and the frames   |
 | [Input](../../Input.md)         | The keys below                            |
 
 ## The model

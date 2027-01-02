@@ -7,7 +7,7 @@ namespace Prototype.Input;
 
 /// <summary>Names what is down now, in every device.</summary>
 /// <param name="player">Input of the player.</param>
-/// <param name="getLabel">Names a key or a button, such as <c>SdlWindow.GetLabel</c>.</param>
+/// <param name="getLabel">Names a key or a button, such as <c>GameContext.GetLabel</c>.</param>
 public sealed class PressedButtons(PlayerInput player, Func<ButtonBinding, GamepadFamily, string> getLabel) {
   /// <summary>Shown when there is nothing to name.</summary>
   public const string NONE = "-";

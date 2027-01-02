@@ -87,14 +87,14 @@ A row is added in the same change that makes a showcase use what it describes.
 
 ## Platform
 
-| Capability                                                                           | Showcase                       |
-| ------------------------------------------------------------------------------------ | ------------------------------ |
-| [The window](../Platform.md#the-window), its events, and its size in pixels          | [Lighting](lighting/Home.md)   |
-| [Pictures](../Platform.md#pictures-without-a-graphics-card) before there is a device | Every one with a window        |
-| [Text input](../Platform.md#text-input) turned on while a field is edited            | [Interface](interface/Home.md) |
-| [Controllers](../Platform.md#controllers) that connect and disconnect                | [Input](input/Home.md)         |
-| [Labels](../Platform.md#labels) of keys and buttons                                  | [Input](input/Home.md)         |
-| [Sound](../Platform.md#sound) sent to the sound card                                 | [Audio](audio/Home.md)         |
+| Capability                                                                                     | Showcase                       |
+| ---------------------------------------------------------------------------------------------- | ------------------------------ |
+| [The window](../Platform.md#the-window), its events, and its size, through [Hosting](#hosting) | [Lighting](lighting/Home.md)   |
+| [Pictures](../Platform.md#pictures-without-a-graphics-card) before there is a device           | Every one with a window        |
+| [Text input](../Platform.md#text-input) turned on while a field is edited                      | [Interface](interface/Home.md) |
+| [Controllers](../Platform.md#controllers) that connect and disconnect                          | [Input](input/Home.md)         |
+| [Labels](../Platform.md#labels) of keys and buttons                                            | [Input](input/Home.md)         |
+| [Sound](../Platform.md#sound) sent to the sound card                                           | [Audio](audio/Home.md)         |
 
 ## Graphics
 

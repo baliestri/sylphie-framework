@@ -22,8 +22,9 @@ public sealed class InterfaceFiles {
   }
 
   /// <summary>Reads the files and decodes the images, outside the thread that calls it.</summary>
-  public Task LoadAsync()
-    => _set.LoadAsync();
+  /// <param name="stop">Cancels what was not read yet.</param>
+  public Task LoadAsync(CancellationToken stop = default)
+    => _set.LoadAsync(stop);
 
   /// <summary>Creates the atlas, after the files are loaded.</summary>
   public Atlas CreateAtlas()

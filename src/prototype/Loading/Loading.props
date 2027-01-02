@@ -1,18 +1,10 @@
 <Project>
   <!--
     The loading screen is not a module, so each showcase compiles its own copy. One that gives it the picture sets
-    CopiesLoadingPicture to false before this file, and one that runs with Hecate.Hosting sets UsesHost to true.
+    CopiesLoadingPicture to false before this file.
   -->
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Loading" />
-    <Compile Remove="$(MSBuildThisFileDirectory)LogoScreen.cs" Condition="'$(UsesHost)' != 'true'" />
     <None Include="$(MSBuildThisFileDirectory)loading.png" LinkBase="Assets" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="'$(CopiesLoadingPicture)' != 'false'" />
-  </ItemGroup>
-
-  <!-- The host has what these do. -->
-  <ItemGroup Condition="'$(UsesHost)' == 'true'">
-    <Compile Remove="$(MSBuildThisFileDirectory)LoadingPicture.cs" />
-    <Compile Remove="$(MSBuildThisFileDirectory)LoadingProgress.cs" />
-    <Compile Remove="$(MSBuildThisFileDirectory)LoadingScreen.cs" />
   </ItemGroup>
 </Project>

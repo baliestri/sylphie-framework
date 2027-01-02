@@ -6,8 +6,8 @@
   <Import Project="../../src/prototype/Loading/Loading.props" />
 
   <ItemGroup>
-    <!-- It needs a window. -->
-    <Compile Remove="../../src/prototype/Loading/LoadingScreen.cs" />
+    <!-- Only a showcase has a screen to give to the host. -->
+    <Compile Remove="../../src/prototype/Loading/LogoScreen.cs" />
   </ItemGroup>
 
   <ItemGroup>
