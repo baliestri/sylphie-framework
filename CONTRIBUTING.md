@@ -212,7 +212,7 @@ package has. A new module needs a `Description` in its project.
   other prototype, mentions nothing of a game, and accepts `--capture`. One without a window has a tour instead, which
   checks what it shows. `ShowcaseRulesTests` checks what it can of this. `Prototype.Hd2d` and `Prototype.Watermill` are
   the exceptions to the one capability: they show a look that comes from several of them together. One with a window
-  imports `Loading.props` and loads behind its `LoadingScreen`. One can have a tool in
+  runs with `Hecate.Hosting`, imports `Loading.props`, and loads behind its `LogoScreen`. One can have a tool in
   `src/prototype/Prototype.<Feature>.Builder`, which runs in its build. The showcase does not use the code of the tool,
   and the page and the tests of the showcase are of both.
 - **A changed message changes the version.** In the network showcase, it is `CounterProtocol.VERSION`.
