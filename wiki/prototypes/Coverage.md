@@ -199,6 +199,12 @@ A row is added in the same change that makes a showcase use what it describes.
 | [Sound](../Hosting.md#what-a-game-receives) that starts with the game              | [Audio](audio/Home.md)       |
 | [Sending](../Graphics.md#what-a-game-sends) without knowing the renderer           | [Assets](assets/Home.md)     |
 
+## Testing
+
+| Capability                                                          | Showcase               |
+| ------------------------------------------------------------------- | ---------------------- |
+| A [whole program](../Testing.md) that a test plays without a window | [Input](input/Home.md) |
+
 ## Engine
 
 | Capability                                                                                    | Showcase                       |

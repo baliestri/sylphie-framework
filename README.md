@@ -33,6 +33,7 @@ Eleven [modules](wiki/Modules.md), from the lowest to the highest:
   the scene with its light and shadows, a sun with soft shadows, up to 256 point lights, ambient occlusion, bloom, fog,
   light in the air, depth of field, color grading, color tables, and frame capture to PNG.
 - **`Hecate.Hosting`.** Runs a game: its window, its loading, its frames, and its end.
+- **`Hecate.Testing`.** Runs a whole game in a test, without a window, and with a clock that the test controls.
 - **`Hecate.UI`.** Screens composed from C# functions, text, and images, as rectangles that any renderer can draw.
 - **`Hecate.Network`.** Binary messages over WebSocket, for servers and clients, with limits on size, queue, and
   silence.

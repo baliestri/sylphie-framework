@@ -135,6 +135,10 @@ it until the first frame.
 
 `LogoScreen.cs`, in `src/prototype/Loading`, is the one of the showcases.
 
+## Tests
+
+[Testing](Testing.md) runs the same game without a window, in the same loop, with a clock that the test controls.
+
 ## More than one program
 
 `GameOptions` is a record, so two programs of the same game can share a value and change a part of it:

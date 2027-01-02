@@ -189,6 +189,15 @@
           "ppy.SDL3-CS": "[2026.1217.0, )"
         }
       },
+      "hecate.testing": {
+        "type": "Project",
+        "dependencies": {
+          "Hecate.Assets": "[1.0.0, )",
+          "Hecate.Graphics": "[1.0.0, )",
+          "Hecate.Hosting": "[1.0.0, )",
+          "Hecate.Input": "[1.0.0, )"
+        }
+      },
       "hecate.ui": {
         "type": "Project",
         "dependencies": {

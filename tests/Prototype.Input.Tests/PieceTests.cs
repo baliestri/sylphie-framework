@@ -3,58 +3,68 @@
 
 using System.Numerics;
 using Hecate.Input;
+using Hecate.Testing;
 
 namespace Prototype.Input.Tests;
 
-public sealed class PieceTests {
-  private readonly TestPlayer _player = new();
+public sealed class PieceTests : ShowcaseTest {
+  private readonly TestRun<InputGame> _run;
 
-  private Piece Piece => _player.Stage.Piece;
+  public PieceTests()
+    => _run = Start();
+
+  private Piece Piece => _run.Game.Stage.Piece;
 
   [Fact]
   public void WalksWithTheKeysInAnyDirection() {
-    _player.Run(state => state.SetKey(Key.D, true), 4);
+    _run.Change(state => state.SetKey(Key.D, true));
+    _run.Advance(4);
     Assert.Equal(Piece.SPEED * 0.2f, Piece.Position.X, 2);
     Assert.Equal(0, Piece.Position.Y);
-    _player.Run(state =>
+    _run.Change(state =>
     {
       state.SetKey(Key.D, false);
       state.SetKey(Key.W, true);
-    }, 4);
+    });
+    _run.Advance(4);
     Assert.Equal(Piece.SPEED * 0.2f, Piece.Position.Y, 2);
   }
 
   [Fact]
   public void WalksSlowlyWithTheStickHalfwayAndRunsWithTheTrigger() {
-    _player.Run(state =>
+    _run.Change(state =>
     {
       state.SetGamepad(true);
       state.SetAxis(GamepadAxis.LeftX, 0.6f);
-    }, 4);
+    });
+    _run.Advance(4);
     Assert.InRange(Piece.Position.X, Piece.SPEED * 0.05f, Piece.SPEED * 0.15f);
     var walked = Piece.Position.X;
-    _player.Run(state => state.SetAxis(GamepadAxis.RightTrigger, 1), 4);
+    _run.Change(state => state.SetAxis(GamepadAxis.RightTrigger, 1));
+    _run.Advance(4);
     Assert.Equal(walked * Piece.RUN, Piece.Position.X - walked, 2);
   }
 
   [Fact]
   public void StaysInsideTheField() {
-    _player.Run(state =>
+    _run.Change(state =>
     {
       state.SetKey(Key.D, true);
       state.SetKey(Key.W, true);
-    }, 200);
+    });
+    _run.Advance(200);
     Assert.Equal(Piece.Field / 2 - new Vector2(Piece.Radius), Piece.Position);
   }
 
   [Fact]
   public void JumpsOnceAndTellsWhenItLands() {
-    _player.Run(state => state.SetKey(Key.Space, true));
+    _run.Change(state => state.SetKey(Key.Space, true));
+    _run.Advance();
     Assert.True(Piece.Height > 0);
     Assert.False(Piece.HasLanded);
     var landings = 0;
     for (var frame = 0; frame < 40; frame++) {
-      _player.Run();
+      _run.Advance();
       if (Piece.HasLanded) { landings++; }
     }
 
@@ -64,35 +74,41 @@ public sealed class PieceTests {
 
   [Fact]
   public void DoesNotJumpInTheAir() {
-    _player.Press(Key.Space);
-    _player.Press(Key.Space);
-    _player.Run(frames: 12);
+    _run.Press(Key.Space);
+    _run.Press(Key.Space);
+    _run.Advance(12);
     Assert.Equal(0, Piece.Height);
   }
 
   [Fact]
   public void AStepOfTheWheelAndTheKeysChangeTheSizeWithinLimits() {
     var radius = Piece.Radius;
-    _player.Run(state => state.AddWheel(1));
+    _run.Change(state => state.AddWheel(1));
+    _run.Advance();
     Assert.Equal(radius + Piece.GROWTH, Piece.Radius);
-    _player.Run(state => state.SetKey(Key.PageDown, true), 200);
+    _run.Change(state => state.SetKey(Key.PageDown, true));
+    _run.Advance(200);
     Assert.Equal(Piece.MINIMUM_RADIUS, Piece.Radius);
-    _player.Run(state =>
+    _run.Change(state =>
     {
       state.SetKey(Key.PageDown, false);
       state.AddWheel(100);
     });
+    _run.Advance();
     Assert.Equal(Piece.MAXIMUM_RADIUS, Piece.Radius);
   }
 
   [Fact]
   public void OnlyTheCombinationTakesItToTheCenter() {
-    _player.Run(state => state.SetKey(Key.D, true), 4);
-    _player.Run(state => state.SetKey(Key.D, false));
-    _player.Press(Key.R);
+    _run.Change(state => state.SetKey(Key.D, true));
+    _run.Advance(4);
+    _run.Change(state => state.SetKey(Key.D, false));
+    _run.Advance();
+    _run.Press(Key.R);
     Assert.NotEqual(Vector2.Zero, Piece.Position);
-    _player.Run(state => state.SetKey(Key.LeftControl, true));
-    _player.Press(Key.R);
+    _run.Change(state => state.SetKey(Key.LeftControl, true));
+    _run.Advance();
+    _run.Press(Key.R);
     Assert.Equal(Vector2.Zero, Piece.Position);
   }
 
@@ -101,11 +117,11 @@ public sealed class PieceTests {
     var first = Piece.Color;
     var seen = new HashSet<uint> { first };
     for (var press = 1; press < Piece.COLORS; press++) {
-      _player.Press(Key.C);
+      _run.Press(Key.C);
       Assert.True(seen.Add(Piece.Color));
     }
 
-    _player.Press(Key.C);
+    _run.Press(Key.C);
     Assert.Equal(first, Piece.Color);
   }
 }

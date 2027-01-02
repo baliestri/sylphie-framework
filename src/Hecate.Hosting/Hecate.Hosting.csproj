@@ -9,6 +9,7 @@
     <ProjectReference Include="../Hecate.Graphics/Hecate.Graphics.csproj" />
     <ProjectReference Include="../Hecate.Input/Hecate.Input.csproj" />
     <ProjectReference Include="../Hecate.Platform/Hecate.Platform.csproj" />
+    <InternalsVisibleTo Include="Hecate.Testing" />
     <InternalsVisibleTo Include="Hecate.Tests" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,7 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
+using System.Globalization;
 using Hecate.Hosting;
 using Hecate.Input;
 
@@ -28,7 +29,7 @@ public sealed class GameLoopTests {
     {
       game.OnUpdate = _ => calls.Add("update");
       game.OnFixedUpdate = seconds => calls.Add($"step {seconds * 1000:0}");
-      game.OnDraw = view => calls.Add($"draw {view.Interpolation:0.0}");
+      game.OnDraw = view => calls.Add(string.Create(CultureInfo.InvariantCulture, $"draw {view.Interpolation:0.0}"));
     }, 50);
     _backend.FrameTime = TimeSpan.FromMilliseconds(50);
     run.Advance(2);

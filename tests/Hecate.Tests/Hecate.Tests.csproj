@@ -32,6 +32,7 @@
     <ProjectReference Include="../../src/Hecate.Network/Hecate.Network.csproj" />
     <ProjectReference Include="../../src/Hecate.Particles/Hecate.Particles.csproj" />
     <ProjectReference Include="../../src/Hecate.Platform/Hecate.Platform.csproj" />
+    <ProjectReference Include="../../src/Hecate.Testing/Hecate.Testing.csproj" />
     <ProjectReference Include="../../src/Hecate.UI/Hecate.UI.csproj" />
   </ItemGroup>
 </Project>

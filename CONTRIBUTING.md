@@ -192,7 +192,7 @@ which needs a policy on nuget.org for `release.yml` and the environment `nuget`,
 variable `NUGET_USER` of the repository.
 
 [`pack-and-verify.sh`](.github/scripts/pack-and-verify.sh) makes the packages in `artifacts/packages` and installs them
-in small games, which have the examples of the README, of Hosting, and of Getting started, to see that the shaders and
+in small games, which have the examples of the README, of Hosting, of Getting started, and of Testing, to see that the shaders and
 the symbols arrive with them. Run it after changing what a package has. A new module needs a `Description` in its
 project.
 

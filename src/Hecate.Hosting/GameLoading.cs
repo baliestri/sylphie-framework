@@ -34,6 +34,9 @@ public sealed class GameLoading {
     }
   }
 
+  /// <summary>Whether a work still runs, which after <see cref="Stop" /> only happens when a test gave up waiting.</summary>
+  internal bool IsBusy => _work.Exists(task => !task.IsCompleted);
+
   /// <summary>Starts a work in another thread. It must not use the graphics card.</summary>
   /// <remarks>The host waits for it to end before <see cref="Game.Close" />, even if nobody asked for the result.</remarks>
   public Task<T> Begin<T>(Func<T> work) {
@@ -70,6 +73,7 @@ public sealed class GameLoading {
     Verify();
     if (!_work.Contains(work)) { _work.Add(work); }
 
+    _view.WaitFor(work);
     while (!work.IsCompleted) _view.Show(true);
 
     work.GetAwaiter().GetResult(); // Throws what went wrong, if something did.
@@ -102,15 +106,22 @@ public sealed class GameLoading {
   }
 
   /// <summary>Cancels what still runs, and waits for it, so that nothing uses what the game releases next.</summary>
+  /// <exception cref="TimeoutException">A test gave up waiting, so the work still uses what it uses.</exception>
   internal void Stop() {
     End();
-    _view.Cancel();
-    foreach (var task in _work) {
-      ((IAsyncResult)task).AsyncWaitHandle.WaitOne();
-      _ = task.Exception; // The game is already ending, so nobody else looks at it.
-    }
+    try { _view.Cancel(); }
+    finally {
+      // The game can fail when it is told to cancel, and its work is still waited for.
+      var all = Task.WhenAll(_work);
+      _view.WaitFor(all); // A test gives up here, instead of waiting forever.
+      _ = all.Exception;
+      foreach (var task in _work) {
+        ((IAsyncResult)task).AsyncWaitHandle.WaitOne();
+        _ = task.Exception; // The game is already ending, so nobody else looks at it.
+      }
 
-    _work.Clear();
+      _work.Clear();
+    }
   }
 
   private void Verify() {

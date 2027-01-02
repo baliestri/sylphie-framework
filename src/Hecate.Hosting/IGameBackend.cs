@@ -10,6 +10,9 @@ internal interface IGameBackend {
 
   void Wait(TimeSpan time);
 
+  /// <summary>Called before the loading waits for a work, while the window goes on. A test can wait for it here.</summary>
+  void WaitFor(Task work);
+
   /// <summary>Creates the window, which is not seen yet.</summary>
   IGameWindow OpenWindow(GameOptions options);
 }

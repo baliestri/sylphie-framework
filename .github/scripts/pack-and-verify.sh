@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packs the modules into artifacts/packages and checks them: what each package says and has, and that games that install
-# Hecate.Engine, Hecate.Hosting, and both compile, and get the shaders and the symbols next to their program. The one
-# that needs no window also runs.
+# Hecate.Engine, Hecate.Hosting, both, and Hecate.Testing compile, and get the shaders and the symbols next to their
+# program. The ones that need no window also run.
 #
 # Usage: pack-and-verify.sh [version]
 #   version  Version of the packages, such as 2027.1.0-preview. Without it, they are 0.0.0-local.
@@ -102,16 +102,20 @@ XML
   awk '/^```csharp$/ { inside = 1; next } /^```$/ && inside { exit } inside' "$page" >"$directory/Program.cs"
 }
 
-# The example of the README needs no window and prints how many meshes the frame has. The others only open on Windows.
+# The examples of the README and of Testing need no window and print how many meshes the frame has. The others only open
+# on Windows.
 create_game frame README.md Hecate.Engine
 create_game hosted wiki/Hosting.md Hecate.Hosting
 create_game window wiki/Getting-Started.md Hecate.Hosting Hecate.Engine
-for name in frame hosted window; do
+create_game tested wiki/Testing.md Hecate.Testing
+for name in frame hosted window tested; do
   dotnet build "$game/$name/Game.csproj" -c Release -o "$game/$name/built"
 done
 
-printed=$(dotnet "$game/frame/built/Game.dll")
-[[ "$printed" == 1 ]] || fail "The example of the README printed '${printed}' instead of 1."
+for name in frame tested; do
+  printed=$(dotnet "$game/$name/built/Game.dll")
+  [[ "$printed" == 1 ]] || fail "The game in ${name} printed '${printed}' instead of 1."
+done
 dotnet publish "$game/window/Game.csproj" -c Release -r win-x64 --self-contained -o "$game/window/published"
 
 shaders=$(dotnet msbuild src/Hecate.Graphics/Hecate.Graphics.csproj -getItem:Shader |

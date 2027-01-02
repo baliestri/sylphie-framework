@@ -1,13 +1,17 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
+using Hecate.Graphics;
 using Hecate.Input;
-using Hecate.UI;
+using Hecate.Testing;
 
 namespace Prototype.Input.Tests;
 
-public sealed class PromptGalleryTests {
-  private readonly TestPlayer _player = new();
+public sealed class PromptGalleryTests : ShowcaseTest {
+  private readonly TestRun<InputGame> _run;
+
+  public PromptGalleryTests()
+    => _run = Start();
 
   private static IEnumerable<InputAction> Actions
     => GalleryActions.Groups.SelectMany(group => group.Rows)
@@ -44,25 +48,26 @@ public sealed class PromptGalleryTests {
   [InlineData(false)]
   [InlineData(true)]
   public void OpensAndClosesWithoutQuitting(bool usesGamepad) {
-    _player.Run(state => state.SetGamepad(true));
-    _player.Press(usesGamepad ? GamepadButton.RightStick : Key.F2);
-    Assert.True(_player.Stage.IsGalleryOpen);
-    _player.Press(Key.F1);
-    Assert.False(_player.Stage.IsListOpen);
-    _player.Press(Key.Escape);
-    Assert.False(_player.Stage.IsGalleryOpen);
-    Assert.False(_player.Stage.IsQuitting);
+    _run.Change(state => state.SetGamepad(true));
+    _run.Advance();
+    _run.Press(usesGamepad ? GamepadButton.RightStick : Key.F2);
+    Assert.True(_run.Game.Stage.IsGalleryOpen);
+    _run.Press(Key.F1);
+    Assert.False(_run.Game.Stage.IsListOpen);
+    _run.Press(Key.Escape);
+    Assert.False(_run.Game.Stage.IsGalleryOpen);
+    Assert.False(_run.Game.Stage.IsQuitting);
   }
 
   [Fact]
   public void TheSecondButtonGoesThroughThePages() {
-    _player.Press(Key.F2);
-    _player.Press(Key.Right);
-    var drawings = new List<UiQuad[]>();
+    _run.Press(Key.F2);
+    _run.Press(Key.Right);
+    var drawings = new List<OverlayQuad[]>();
     foreach (var page in Enum.GetValues<GalleryPage>().Append(GalleryPage.Catalog)) {
-      Assert.Equal(page, _player.Stage.GalleryPage);
-      drawings.Add([.. _player.Draw()]);
-      _player.Press(Key.Enter);
+      Assert.Equal(page, _run.Game.Stage.GalleryPage);
+      drawings.Add(_run.Frame.Overlay.ToArray());
+      _run.Press(Key.Enter);
     }
 
     Assert.Equal(drawings[0], drawings[^1]);
@@ -87,17 +92,18 @@ public sealed class PromptGalleryTests {
       ExampleActions.Jump, ExampleActions.Crouch, ExampleActions.Aim, ExampleActions.Throw, ExampleActions.Zoom,
       ExampleActions.Previous, ExampleActions.Next, ExampleActions.Confirm, ExampleActions.Back, ExampleActions.Save
     ];
-    _player.Run(state => state.SetGamepad(true));
+    _run.Change(state => state.SetGamepad(true));
+    _run.Advance();
     foreach (var button in new ButtonBinding[] { Key.J, GamepadButton.LeftPaddle2 }) {
-      _player.Press(button);
-      Assert.All(examples, action => Assert.True(IsBound(action), $"{action} on {_player.Input.Device}"));
+      _run.Press(button);
+      Assert.All(examples, action => Assert.True(IsBound(action), $"{action} on {_run.Game.Player.Device}"));
     }
 
     bool IsBound(InputAction action) {
       return action switch {
-        ButtonAction press => _player.Input.GetBinding(press) is not null,
-        AxisAction axis => _player.Input.GetBinding(axis) is not null,
-        StickAction stick => _player.Input.GetBinding(stick) is not null,
+        ButtonAction press => _run.Game.Player.GetBinding(press) is not null,
+        AxisAction axis => _run.Game.Player.GetBinding(axis) is not null,
+        StickAction stick => _run.Game.Player.GetBinding(stick) is not null,
         var _ => false
       };
     }
@@ -105,11 +111,11 @@ public sealed class PromptGalleryTests {
 
   [Fact]
   public void TheFocusStartsAtTheChoiceOfTheSymbols() {
-    _player.Press(Key.F2);
-    var before = _player.Draw().ToArray();
-    _player.Press(Key.Enter);
-    _player.Press(Key.Enter);
-    Assert.Equal(GamepadFamily.Xbox, _player.Input.PreferredGamepadFamily);
-    Assert.NotEqual(before, _player.Draw());
+    _run.Press(Key.F2);
+    var before = _run.Frame.Overlay.ToArray();
+    _run.Press(Key.Enter);
+    _run.Press(Key.Enter);
+    Assert.Equal(GamepadFamily.Xbox, _run.Game.Player.PreferredGamepadFamily);
+    Assert.NotEqual(before, _run.Frame.Overlay.ToArray());
   }
 }

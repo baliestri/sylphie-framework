@@ -41,6 +41,8 @@ internal sealed class FakeBackend : IGameBackend, IGameWindow {
     Now += time;
   }
 
+  public void WaitFor(Task work) { }
+
   public IGameWindow OpenWindow(GameOptions options)
     => Create("window", this);
 

@@ -13,8 +13,8 @@ namespace Prototype.Input;
 /// <summary>Moves a piece with the actions, and lets the player change them.</summary>
 internal sealed class InputGame : Game {
   private readonly GameContext _context;
+  private readonly BindingsFile _file;
   private readonly InputOptions _options;
-  private readonly PlayerInput _player;
   private readonly Task<Atlas> _readFonts;
   private Atlas? _atlas;
   private Canvas? _canvas;
@@ -23,21 +23,31 @@ internal sealed class InputGame : Game {
   /// <summary>Starts to read the fonts.</summary>
   /// <param name="context">What the host gives.</param>
   /// <param name="options">What was asked for on the command line.</param>
-  public InputGame(GameContext context, InputOptions options) {
-    (_context, _options) = (context, options);
-    _player = ShowcaseActions.CreatePlayer(context.Input);
-    _player.PreferredGamepadFamily = options.Family;
+  /// <param name="file">Where the choices of the player are.</param>
+  /// <param name="drawn">Letters and images already drawn for the window, or null to read and draw them.</param>
+  public InputGame(GameContext context, InputOptions options, BindingsFile file, Atlas? drawn = null) {
+    (_context, _options, _file) = (context, options, file);
+    Player = ShowcaseActions.CreatePlayer(context.Input);
+    Player.PreferredGamepadFamily = options.Family;
     _context.Loading.Steps = 3;
-    _readFonts = _context.Loading.Begin(ShowcaseTheme.CreateAtlas);
+    _readFonts = _context.Loading.Begin(() => drawn ?? ShowcaseTheme.CreateAtlas());
   }
+
+  /// <summary>Whether the interface moves.</summary>
+  internal bool IsAnimated { private get; init; } = true;
+
+  /// <summary>What the player does, after the actions.</summary>
+  internal PlayerInput Player { get; }
+
+  /// <summary>What the window shows, after the loading.</summary>
+  internal InputStage Stage => _stage!;
 
   /// <inheritdoc />
   public override void Load() {
     var atlas = _atlas = _context.Loading.Wait(_readFonts);
     _canvas = new Canvas(atlas);
-    var file = new BindingsFile(BindingsFile.DefaultPath);
-    _stage = new InputStage(atlas, _player, _context.GetLabel, () => file.Save(_player.Bindings), _options.Look) {
-      IsAnimated = _options.Capture is null, GalleryPage = _options.Page
+    _stage = new InputStage(atlas, Player, _context.GetLabel, () => _file.Save(Player.Bindings), _options.Look) {
+      IsAnimated = IsAnimated && _options.Capture is null, GalleryPage = _options.Page
     };
     _context.Loading.Step();
     if (_options.Capture is { } path) {
@@ -48,7 +58,7 @@ internal sealed class InputGame : Game {
     var height = _context.Size.Y;
     _context.Loading.Wait(_context.Loading.Begin(() => atlas.Update(height, 0)));
     _context.SetOverlayImage(atlas.Image);
-    _stage.Notify(file.Load(_player.Bindings));
+    _stage.Notify(_file.Load(Player.Bindings));
   }
 
   /// <inheritdoc />
@@ -67,10 +77,10 @@ internal sealed class InputGame : Game {
     var frame = new RenderFrame();
     var size = new Vector2(_options.Width, _options.Height);
     for (var step = 0; step < FRAMES; step++) {
-      _player.State.BeginFrame();
-      if (step == 0) { Simulation.Press(_player.State, _options.Device); }
+      Player.State.BeginFrame();
+      if (step == 0) { Simulation.Press(Player.State, _options.Device); }
 
-      if (step == FRAMES - 2) { Simulation.Open(_player.State, _options.Device, _options.View); }
+      if (step == FRAMES - 2) { Simulation.Open(Player.State, _options.Device, _options.View); }
 
       Update(size, 1f / 60);
       frame.Clear();
@@ -84,7 +94,7 @@ internal sealed class InputGame : Game {
   private void Update(Vector2 size, float seconds) {
     if (_atlas!.Update(size.Y, seconds)) { _context.SetOverlayImage(_atlas.Image); }
 
-    _player.Update(seconds);
+    Player.Update(seconds);
     _stage!.Update(size, seconds);
   }
 

@@ -35,7 +35,8 @@ dotnet add package Hecate.Hosting --prerelease
 dotnet add package Hecate.Engine --prerelease
 ```
 
-[Animation](Animation.md), [Audio](Audio.md), and [Network](Network.md) are installed on their own. Use the same version
+[Animation](Animation.md), [Audio](Audio.md), and [Network](Network.md) are installed on their own, and
+[Testing](Testing.md) in the project of the tests. Use the same version
 of every `Hecate.*` package: they change together, and the API changes without notice.
 
 A project can also reference the modules straight from the repository, such as from a submodule:

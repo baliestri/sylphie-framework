@@ -16,6 +16,7 @@ it is going; these pages describe how each part behaves today.
 | [Platform](Platform.md)               | The window, its events, the output of the sound, and the thread that owns them                                                                                 |
 | [Graphics](Graphics.md)               | The device, the renderer, frames, lights, billboards, and capture to PNG                                                                                       |
 | [Hosting](Hosting.md)                 | The life of a game: its window, its loading, its time, and its end                                                                                             |
+| [Testing](Testing.md)                 | Running a whole game in a test, without a window, and with a clock that the test controls                                                                      |
 | [UI](UI.md)                           | Text, pictures, text fields, and buttons                                                                                                                       |
 | [Screens](Screens.md)                 | Composing the interface, its layout, its look, and how it follows the state of the game                                                                        |
 | [Network](Network.md)                 | Messages, servers, clients, and their limits                                                                                                                   |

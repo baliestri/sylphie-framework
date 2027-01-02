@@ -13,9 +13,9 @@ namespace Prototype.Interface;
 /// <summary>Shows the pages of controls.</summary>
 internal sealed class InterfaceGame : Game {
   private readonly GameContext _context;
+  private readonly Atlas? _drawn;
   private readonly InterfaceFiles _files = new();
   private readonly InterfaceOptions _options;
-  private readonly PlayerInput _player;
   private readonly Task _readFiles;
   private Atlas? _atlas;
   private Canvas? _canvas;
@@ -25,19 +25,34 @@ internal sealed class InterfaceGame : Game {
   /// <summary>Starts to read the files, while the device is created.</summary>
   /// <param name="context">What the host gives.</param>
   /// <param name="options">What was asked for on the command line.</param>
-  public InterfaceGame(GameContext context, InterfaceOptions options) {
-    (_context, _options) = (context, options);
-    _player = ShowcaseActions.CreatePlayer(context.Input);
+  /// <param name="drawn">Letters and images already drawn for the window, or null to read and draw them.</param>
+  public InterfaceGame(GameContext context, InterfaceOptions options, Atlas? drawn = null) {
+    (_context, _options, _drawn) = (context, options, drawn);
+    Player = ShowcaseActions.CreatePlayer(context.Input);
     _context.Loading.Steps = 3;
-    _readFiles = _context.Loading.Begin(_files.LoadAsync);
+    _readFiles = drawn is null ? _context.Loading.Begin(_files.LoadAsync) : Task.CompletedTask;
   }
+
+  /// <summary>Whether the interface moves when it starts.</summary>
+  internal bool IsAnimated { private get; init; } = true;
+
+  /// <summary>What the player does, after the actions.</summary>
+  internal PlayerInput Player { get; }
+
+  /// <summary>What the window shows, after the loading.</summary>
+  internal InterfaceStage Stage => _stage!;
+
+  /// <summary>Rectangles of the last frame.</summary>
+  internal IReadOnlyList<UiQuad> Quads => _canvas!.Quads;
 
   /// <inheritdoc />
   public override void Load() {
     _context.Loading.Wait(_readFiles);
-    var atlas = _atlas = _files.CreateAtlas();
+    var atlas = _atlas = _drawn ?? _files.CreateAtlas();
     _canvas = new Canvas(atlas);
-    _stage = new InterfaceStage(atlas, _player, _context.GetLabel, _options.Page);
+    _stage = new InterfaceStage(atlas, Player, _context.GetLabel, _options.Page) {
+      IsAnimated = IsAnimated
+    };
     _context.Loading.Step();
     if (_options.Capture is { } path) {
       Capture(path);
@@ -69,8 +84,8 @@ internal sealed class InterfaceGame : Game {
     var frame = new RenderFrame();
     var size = new Vector2(_options.Width, _options.Height);
     for (var step = 0; step < Simulation.FRAMES; step++) {
-      _player.State.BeginFrame();
-      Simulation.Play(_player.State, _options.Page, _options.Device, step);
+      Player.State.BeginFrame();
+      Simulation.Play(Player.State, _options.Page, _options.Device, step);
       Update(size, 1f / 60);
       frame.Clear();
       Fill(frame, size);
@@ -83,7 +98,7 @@ internal sealed class InterfaceGame : Game {
   private void Update(Vector2 size, float seconds) {
     if (_atlas!.Update(size.Y, seconds)) { _context.SetOverlayImage(_atlas.Image); }
 
-    _player.Update(seconds);
+    Player.Update(seconds);
     _stage!.Update(size, seconds);
   }
 

@@ -17,6 +17,9 @@ internal sealed class SdlBackend : IGameBackend {
   public void Wait(TimeSpan time)
     => Thread.Sleep(time);
 
+  // The window has to go on in the meantime.
+  public void WaitFor(Task work) { }
+
   public IGameWindow OpenWindow(GameOptions options)
     => new Window(new SdlWindow(options.Width, options.Height, options.Title, true));
 

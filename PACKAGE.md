@@ -15,7 +15,8 @@ dotnet add package Hecate.Hosting --prerelease
 dotnet add package Hecate.Engine --prerelease
 ```
 
-The others are installed on their own: `Hecate.Animation`, `Hecate.Audio`, and `Hecate.Network`.
+The others are installed on their own: `Hecate.Animation`, `Hecate.Audio`, and `Hecate.Network`. `Hecate.Testing` is for
+the tests of a game, which it runs without a window.
 
 ## Documentation
 

@@ -22,6 +22,7 @@
     <Project Path="src/Hecate.Network/Hecate.Network.csproj" />
     <Project Path="src/Hecate.Particles/Hecate.Particles.csproj" />
     <Project Path="src/Hecate.Platform/Hecate.Platform.csproj" />
+    <Project Path="src/Hecate.Testing/Hecate.Testing.csproj" />
     <Project Path="src/Hecate.UI/Hecate.UI.csproj" />
   </Folder>
   <Folder Name="/Sources/Prototypes/">

@@ -2,18 +2,22 @@
 // See the LICENSE file in the repository root for full license text.
 
 using Hecate.Input;
+using Hecate.Testing;
 using Hecate.UI;
 
 namespace Prototype.Interface.Tests;
 
-public sealed class SurfacesPageTests {
-  private readonly TestPlayer _player = new(Page.Surfaces);
+public sealed class SurfacesPageTests : IDisposable {
+  private readonly TestRun<InterfaceGame> _run = Showcase.Start(Page.Surfaces);
 
-  private SurfacesPage Surfaces => _player.Stage.Surfaces;
+  private SurfacesPage Surfaces => _run.Game.Stage.Surfaces;
+
+  public void Dispose()
+    => _run.Dispose();
 
   [Fact]
   public void EveryKindOfSurfaceAppears() {
-    var quads = _player.Draw();
+    var quads = _run.GetQuads();
     Assert.Contains(quads, quad => quad.Radius is { TopLeft: > 0, TopRight: 0 });
     Assert.All([FillDirection.Up, FillDirection.Down, FillDirection.Left],
       direction => Assert.Contains(quads, quad => quad.Direction == direction && quad.Color != quad.EndColor));
@@ -29,15 +33,15 @@ public sealed class SurfacesPageTests {
 
   [Fact]
   public void ChoosesACard() {
-    _player.Press(Key.Right, Key.Right, Key.Enter);
+    _run.Press(Key.Right, Key.Right, Key.Enter);
     Assert.Equal(1, Surfaces.Choice);
   }
 
   [Fact]
   public void LockedCardsCannotBeChosen() {
-    _player.Press(Key.Right, Key.Right, Key.Right, Key.Right, Key.Enter);
+    _run.Press(Key.Right, Key.Right, Key.Right, Key.Right, Key.Enter);
     Assert.True(Surfaces.IsLocked);
-    _player.Press(Key.Left, Key.Enter);
+    _run.Press(Key.Left, Key.Enter);
     Assert.Equal(0, Surfaces.Choice);
   }
 }
