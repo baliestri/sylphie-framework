@@ -34,6 +34,7 @@ change them.
 | Save and load the choices of the player                               | `BindingsFile.cs`                                   |
 | Vibrate the controller                                                | `Update` in `InputGame.cs`                          |
 | Test actions without a window                                         | `TestPlayer.cs` in the tests                        |
+| Test the whole program, from its loading to its end                   | `InputGameTests.cs` in the tests                    |
 
 ## Modules
 

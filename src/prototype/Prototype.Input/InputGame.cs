@@ -13,6 +13,7 @@ namespace Prototype.Input;
 /// <summary>Moves a piece with the actions, and lets the player change them.</summary>
 internal sealed class InputGame : Game {
   private readonly GameContext _context;
+  private readonly BindingsFile _file;
   private readonly InputOptions _options;
   private readonly PlayerInput _player;
   private readonly Task<Atlas> _readFonts;
@@ -23,20 +24,23 @@ internal sealed class InputGame : Game {
   /// <summary>Starts to read the fonts.</summary>
   /// <param name="context">What the host gives.</param>
   /// <param name="options">What was asked for on the command line.</param>
-  public InputGame(GameContext context, InputOptions options) {
-    (_context, _options) = (context, options);
+  /// <param name="file">Where the choices of the player are.</param>
+  public InputGame(GameContext context, InputOptions options, BindingsFile file) {
+    (_context, _options, _file) = (context, options, file);
     _player = ShowcaseActions.CreatePlayer(context.Input);
     _player.PreferredGamepadFamily = options.Family;
     _context.Loading.Steps = 3;
     _readFonts = _context.Loading.Begin(ShowcaseTheme.CreateAtlas);
   }
 
+  /// <summary>What the window shows, after the loading.</summary>
+  internal InputStage Stage => _stage!;
+
   /// <inheritdoc />
   public override void Load() {
     var atlas = _atlas = _context.Loading.Wait(_readFonts);
     _canvas = new Canvas(atlas);
-    var file = new BindingsFile(BindingsFile.DefaultPath);
-    _stage = new InputStage(atlas, _player, _context.GetLabel, () => file.Save(_player.Bindings), _options.Look) {
+    _stage = new InputStage(atlas, _player, _context.GetLabel, () => _file.Save(_player.Bindings), _options.Look) {
       IsAnimated = _options.Capture is null, GalleryPage = _options.Page
     };
     _context.Loading.Step();
@@ -48,7 +52,7 @@ internal sealed class InputGame : Game {
     var height = _context.Size.Y;
     _context.Loading.Wait(_context.Loading.Begin(() => atlas.Update(height, 0)));
     _context.SetOverlayImage(atlas.Image);
-    _stage.Notify(file.Load(_player.Bindings));
+    _stage.Notify(_file.Load(_player.Bindings));
   }
 
   /// <inheritdoc />

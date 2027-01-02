@@ -14,4 +14,4 @@ catch (FormatException error) {
 
 return GameHost.Run(new GameOptions("Hecate - Input") {
   Width = options.Width, Height = options.Height, LoadingScreen = options.Capture is null ? new LogoScreen() : null
-}, context => new InputGame(context, options));
+}, context => new InputGame(context, options, new BindingsFile(BindingsFile.DefaultPath)));
