@@ -18,5 +18,6 @@
     <ProjectReference Include="../../Hecate.Input/Hecate.Input.csproj" />
     <ProjectReference Include="../../Hecate.Particles/Hecate.Particles.csproj" />
     <ProjectReference Include="../../Hecate.UI/Hecate.UI.csproj" />
+    <InternalsVisibleTo Include="Prototype.Particles.Tests" />
   </ItemGroup>
 </Project>

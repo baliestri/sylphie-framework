@@ -23,6 +23,7 @@ internal sealed class ParticlesGame : Game {
   private readonly Task<ImageData> _drawAtlas;
   private readonly Measurements _measurements = new();
   private readonly ParticleOptions _options;
+  private readonly ImageData? _picture;
   private readonly PlayerInput _player;
   private readonly Task<FontAtlas> _readFonts;
   private readonly Readings _readings = new();
@@ -38,14 +39,29 @@ internal sealed class ParticlesGame : Game {
   /// <summary>Starts to create the shapes, to draw the image, and to read the fonts.</summary>
   /// <param name="context">What the host gives.</param>
   /// <param name="options">What was asked for on the command line.</param>
-  public ParticlesGame(GameContext context, ParticleOptions options) {
-    (_context, _options) = (context, options);
+  /// <param name="drawn">Letters and images already drawn for the window, or null to read and draw them.</param>
+  /// <param name="picture">Image of the particles, or null to draw it.</param>
+  public ParticlesGame(GameContext context, ParticleOptions options, FontAtlas? drawn = null,
+    ImageData? picture = null) {
+    (_context, _options, _picture) = (context, options, picture);
     _player = ShowcaseActions.CreatePlayer(context.Input);
     _context.Loading.Steps = 5;
     _createShapes = _context.Loading.Begin(() => Shapes.CreateAll().ToArray());
-    _drawAtlas = _context.Loading.Begin(Atlas.Create);
-    _readFonts = _context.Loading.Begin(ShowcaseTheme.CreateAtlas);
+    _drawAtlas = _context.Loading.Begin(DrawPicture);
+    _readFonts = _context.Loading.Begin(() => drawn ?? ShowcaseTheme.CreateAtlas());
   }
+
+  /// <summary>Whether the interface moves.</summary>
+  internal bool IsAnimated { private get; init; } = true;
+
+  /// <summary>Whether the panel shows what each frame takes, which is never the same twice.</summary>
+  internal bool ShowsReadings { private get; init; } = true;
+
+  /// <summary>The panel, after the loading.</summary>
+  internal PlaygroundPanel Panel => _panel!;
+
+  /// <summary>The effects, after the loading.</summary>
+  internal Playground Playground => _playground!;
 
   /// <inheritdoc />
   public override void Load() {
@@ -56,7 +72,9 @@ internal sealed class ParticlesGame : Game {
     _playground = new Playground(meshes, _options);
     var fonts = _fonts = _context.Loading.Wait(_readFonts);
     _canvas = new Canvas(fonts);
-    _panel = new PlaygroundPanel(fonts, _player, _playground, _readings, _context.GetLabel, _options.ShowsPanel);
+    _panel = new PlaygroundPanel(fonts, _player, _playground, _readings, _context.GetLabel, _options.ShowsPanel) {
+      IsAnimated = IsAnimated
+    };
     if (_options.Capture is { } path) {
       Capture(path);
       return;
@@ -136,7 +154,7 @@ internal sealed class ParticlesGame : Game {
       }
     }
 
-    if (_panel!.IsVisible) { _readings.Add(sample); }
+    if (ShowsReadings && _panel!.IsVisible) { _readings.Add(sample); }
 
     return false;
   }
@@ -161,8 +179,11 @@ internal sealed class ParticlesGame : Game {
       _context.Graphics.RemoveImage(image);
       _atlas = null;
     }
-    else { _atlas = _context.Graphics.AddImage(Atlas.Create()); }
+    else { _atlas = _context.Graphics.AddImage(DrawPicture()); }
   }
+
+  private ImageData DrawPicture()
+    => _picture ?? Atlas.Create();
 
   /// <summary>Returns the time to copy the particles.</summary>
   private TimeSpan FillScene(RenderFrame frame, Vector2 size) {
