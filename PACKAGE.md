@@ -8,9 +8,10 @@ where each one does a single job and can be used without the ones above it.
 
 ## Installing
 
-`Hecate.Engine` brings every module that a game needs to draw:
+`Hecate.Hosting` opens the window and runs the game, and `Hecate.Engine` brings every module that a game needs to draw:
 
 ```bash
+dotnet add package Hecate.Hosting --prerelease
 dotnet add package Hecate.Engine --prerelease
 ```
 

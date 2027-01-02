@@ -23,7 +23,7 @@ public sealed class InterfaceStage {
   /// <summary>Opens the menu and a page.</summary>
   /// <param name="atlas">Fonts and pictures of the showcase.</param>
   /// <param name="player">Input of the player.</param>
-  /// <param name="getLabel">Names a key or a button, such as <c>SdlWindow.GetLabel</c>.</param>
+  /// <param name="getLabel">Names a key or a button, such as <c>GameContext.GetLabel</c>.</param>
   /// <param name="page">First page.</param>
   public InterfaceStage(Atlas atlas, PlayerInput player, Func<ButtonBinding, GamepadFamily, string> getLabel,
     Page page) {

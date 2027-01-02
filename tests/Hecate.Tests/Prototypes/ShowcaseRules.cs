@@ -22,6 +22,9 @@ internal static partial class ShowcaseRules {
   private readonly static string[] _gameTerms =
     ["furniture", "inventory", "room", "social", "mobília", "inventário", "sala"];
 
+  /// <summary>What <c>Hecate.Hosting</c> creates for a showcase.</summary>
+  private readonly static string[] _hosted = ["SdlWindow", "GpuDevice", "SceneRenderer", "AudioOutput"];
+
   private readonly static string[] _textFiles =
     ["*.cs", "*.csproj", "*.md", "*.props", "*.py", "*.sh", "*.targets", "*.txt"];
 
@@ -84,6 +87,17 @@ internal static partial class ShowcaseRules {
 
     CheckSolution(solution, problems, $"src/prototype/{name}/{name}.csproj", $"tests/{name}.Tests/{name}.Tests.csproj");
     CheckTerms(root, problems, source, tests, wiki);
+    CheckHost(root, problems, source);
+  }
+
+  /// <summary>A showcase that creates its own window would be one more loop to keep.</summary>
+  private static void CheckHost(string root, List<string> problems, string source) {
+    foreach (var file in ListTextFiles(source).Where(file => file.EndsWith(".cs", StringComparison.Ordinal))) {
+      var text = File.ReadAllText(file);
+      foreach (var type in _hosted.Where(type => text.Contains(type, StringComparison.Ordinal)))
+        problems.Add(
+          $"{Path.GetRelativePath(root, file).Replace('\\', '/')} uses {type}, which Hecate.Hosting does for it.");
+    }
   }
 
   /// <summary>A tool can only use modules, so nothing goes around in circles.</summary>

@@ -19,7 +19,7 @@ public sealed class ShowcaseRulesTests {
   public void LeavesWhatTheShowcasesShareAlone() {
     using var tree = Create();
     tree.Write("src/prototype/Fonts/License.txt", "Free to use.");
-    tree.Write("src/prototype/Loading/LoadingScreen.cs", "return 0;");
+    tree.Write("src/prototype/Loading/LogoScreen.cs", "return 0;");
     Assert.Empty(ShowcaseRules.Check(tree.Root));
   }
 
@@ -181,6 +181,18 @@ public sealed class ShowcaseRulesTests {
     using var tree = Create();
     tree.Write(path, text);
     Assert.Equal([$"{path} mentions \"{term}\", which belongs to a game."], ShowcaseRules.Check(tree.Root));
+  }
+
+  [Theory]
+  [InlineData("SdlWindow")]
+  [InlineData("GpuDevice")]
+  [InlineData("SceneRenderer")]
+  [InlineData("AudioOutput")]
+  public void RefusesWhatTheHostDoes(string type) {
+    using var tree = Create();
+    tree.Write("src/prototype/Prototype.Lighting/Program.cs", $"using var created = new {type}();");
+    Assert.Equal([$"src/prototype/Prototype.Lighting/Program.cs uses {type}, which Hecate.Hosting does for it."],
+      ShowcaseRules.Check(tree.Root));
   }
 
   [Fact]

@@ -14,7 +14,7 @@ two scenes, and going from one to the other releases the first and loads the sec
 | Go from one scene to another without stopping the window           | `Load` and `Update` in `SceneLoader.cs`                           |
 | Send meshes to the renderer in parts, and release them             | `Update` and `Dispose` in `SceneLoader.cs`                        |
 | Cancel what is being loaded                                        | `StopLoading` in `SceneLoader.cs`                                 |
-| Show an error of a file and go on                                  | The loop in `Program.cs`                                          |
+| Show an error of a file and go on                                  | `Update` in `SceneGame.cs`                                        |
 | Draw a progress bar without the interface                          | `LoadingBar.cs`                                                   |
 | Turn the nodes of a file into entities, with a node inside another | `Place` in `ShapeModel.cs`                                        |
 | Find a shape by its name, to copy it                               | `GetMesh` in `ShapeModel.cs`                                      |
@@ -25,10 +25,10 @@ two scenes, and going from one to the other releases the first and loads the sec
 | Find what is under the pointer when it is not on the ground        | `Find` in `BlockField.cs`                                         |
 | Create and destroy an entity while the program runs                | `ShowMarker` in `SceneStage.cs`                                   |
 | Change one component of one entity                                 | `Toggle` in `BlockField.cs`                                       |
-| Turn a World into a frame, and draw or capture it                  | `PrepareFrame` in `Program.cs`                                    |
-| Measure how long the frames take                                   | `FrameStatistics.cs`, and the loop in `Program.cs`                |
-| Turn and zoom the camera                                           | The loop in `Program.cs`                                          |
-| Go from one camera to another while the program runs               | `cameras` in `Program.cs`                                         |
+| Turn a World into a frame, and draw or capture it                  | `Fill` and `Capture` in `SceneGame.cs`                            |
+| Measure how long the frames take                                   | `FrameStatistics.cs`, and `HasMeasured` in `SceneGame.cs`         |
+| Turn and zoom the camera                                           | `Update` in `SceneGame.cs`                                        |
+| Go from one camera to another while the program runs               | `_cameras` in `SceneGame.cs`                                      |
 
 ## Modules
 
@@ -38,7 +38,7 @@ two scenes, and going from one to the other releases the first and loads the sec
 | [Assets](../../Assets.md)     | The model files, read in the background              |
 | [Graphics](../../Graphics.md) | The renderer and the capture                         |
 | [Core](../../Core.md)         | Linear colors, easing, and the ray under the pointer |
-| [Platform](../../Platform.md) | The window                                           |
+| [Hosting](../../Hosting.md)   | The window, the loading, and the frames              |
 | [Input](../../Input.md)       | The pointer and the keys below                       |
 
 It also uses [Roxy DOTS](https://github.com/baliestri/roxy-dots) directly, for the World, its entities, and the systems.

@@ -37,7 +37,7 @@ devenv tasks run prototype:assets
 | Writes the pack                                              | `Prototype.Assets.Builder`   | Code of the showcase                                                                                                    |
 | Reads one asset, and checks it                               | `Packs/PackReader.cs`        | Code of the showcase                                                                                                    |
 | Loads the parts of a scene, outside the thread of the window | `Packs/PackSource.cs`        | [`AssetSet.AddAsync`](../../Assets.md#assets-that-a-game-loads-by-itself)                                               |
-| Chooses the format of each texture                           | `Scenes/TextureChoice.cs`    | `GpuDevice.Supports`                                                                                                    |
+| Chooses the format of each texture                           | `Scenes/TextureChoice.cs`    | `IGraphicsResources.Supports`                                                                                           |
 | Sends a part in each frame                                   | `Scenes/SceneLoader.cs`      | [`BeginImageUpload`](../../Graphics.md#sending-images-in-parts) and [`BeginUpload`](../../Graphics.md#sending-in-parts) |
 | Draws the interface                                          | `Interface/ShowcaseTheme.cs` | [`Atlas`](../../UI.md#fonts-and-images-from-anywhere) with functions                                                    |
 
@@ -130,5 +130,6 @@ With 2,400 loads, one after the other, the memory of the program goes up at the 
 | [Engine](../../Engine.md)     | The camera, and the interface in the frame                  |
 | [Graphics](../../Graphics.md) | The scenes, the uploads, and the formats of the textures    |
 | [Input](../../Input.md)       | The keys that change the scene and move the camera          |
-| [Platform](../../Platform.md) | The window                                                  |
+| [Hosting](../../Hosting.md)   | The window, the loading, and the frames                     |
+| [Platform](../../Platform.md) | The error of the graphics card                              |
 | [UI](../../UI.md)             | The panel, with a font and images that are only in the pack |

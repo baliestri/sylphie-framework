@@ -127,17 +127,6 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
-      "prototype.lighting": {
-        "type": "Project",
-        "dependencies": {
-          "Hecate.Assets": "[1.0.0, )",
-          "Hecate.Core": "[1.0.0, )",
-          "Hecate.Engine": "[1.0.0, )",
-          "Hecate.Graphics": "[1.0.0, )",
-          "Hecate.Input": "[1.0.0, )",
-          "Hecate.Platform": "[1.0.0, )"
-        }
-      },
       "hecate.assets": {
         "type": "Project",
         "dependencies": {
@@ -153,11 +142,11 @@
       "hecate.engine": {
         "type": "Project",
         "dependencies": {
-          "Roxy.Entities": "[1.6.0, )",
           "Hecate.Core": "[1.0.0, )",
           "Hecate.Graphics": "[1.0.0, )",
           "Hecate.Particles": "[1.0.0, )",
-          "Hecate.UI": "[1.0.0, )"
+          "Hecate.UI": "[1.0.0, )",
+          "Roxy.Entities": "[1.6.0, )"
         }
       },
       "hecate.graphics": {
@@ -166,6 +155,16 @@
           "Hecate.Assets": "[1.0.0, )",
           "Hecate.Platform": "[1.0.0, )",
           "ppy.SDL3-CS": "[2026.1217.0, )"
+        }
+      },
+      "hecate.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "Hecate.Assets": "[1.0.0, )",
+          "Hecate.Core": "[1.0.0, )",
+          "Hecate.Graphics": "[1.0.0, )",
+          "Hecate.Input": "[1.0.0, )",
+          "Hecate.Platform": "[1.0.0, )"
         }
       },
       "hecate.input": {
@@ -189,6 +188,17 @@
         "dependencies": {
           "Hecate.Assets": "[1.0.0, )",
           "Hecate.Core": "[1.0.0, )",
+          "Hecate.Input": "[1.0.0, )"
+        }
+      },
+      "prototype.lighting": {
+        "type": "Project",
+        "dependencies": {
+          "Hecate.Assets": "[1.0.0, )",
+          "Hecate.Core": "[1.0.0, )",
+          "Hecate.Engine": "[1.0.0, )",
+          "Hecate.Graphics": "[1.0.0, )",
+          "Hecate.Hosting": "[1.0.0, )",
           "Hecate.Input": "[1.0.0, )"
         }
       },

@@ -26,7 +26,7 @@ public sealed class InputStage {
   /// <summary>Opens the panels.</summary>
   /// <param name="atlas">Font of the showcase.</param>
   /// <param name="player">Input of the player.</param>
-  /// <param name="getLabel">Names a key or a button, such as <c>SdlWindow.GetLabel</c>.</param>
+  /// <param name="getLabel">Names a key or a button, such as <c>GameContext.GetLabel</c>.</param>
   /// <param name="save">Keeps the bindings after each change, and returns what went wrong, or null.</param>
   /// <param name="look">Look of the keys and buttons.</param>
   public InputStage(Atlas atlas, PlayerInput player, Func<ButtonBinding, GamepadFamily, string> getLabel,

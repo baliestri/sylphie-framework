@@ -46,6 +46,8 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
   /// <param name="device">Device to draw with, which accepts one renderer.</param>
   /// <param name="shaderDirectory">Directory of the compiled shaders.</param>
   /// <exception cref="AssetException">A shader is missing or is not valid.</exception>
+  [SuppressMessage("ReSharper", "UnusedMember.Global",
+    Justification = "For a program without Hecate.Hosting, which creates it in parts.")]
   public SceneRenderer(GpuDevice device, string shaderDirectory) : this(device, shaderDirectory, TimeSpan.MaxValue) { }
 
   /// <summary>Creates what does not take long, and then the rest until the time passes.</summary>
@@ -129,16 +131,6 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
   }
 
   /// <summary>
-  ///   Starts to create a renderer in parts, for a game that shows something while it loads. Nothing else changes, and the
-  ///   device accepts no other renderer in the meantime.
-  /// </summary>
-  /// <param name="device">Device to draw with, which accepts one renderer.</param>
-  /// <param name="shaderDirectory">Directory of the compiled shaders.</param>
-  /// <exception cref="AssetException">A shader is missing or is not valid.</exception>
-  public static RendererSetup Begin(GpuDevice device, string shaderDirectory)
-    => new(new SceneRenderer(device, shaderDirectory, TimeSpan.Zero));
-
-  /// <summary>
   ///   Sends a whole mesh to the GPU at once, where it stays until it is removed or the renderer is disposed.
   /// </summary>
   /// <exception cref="ArgumentException">The mesh is empty, or has an image, which was not given with it.</exception>
@@ -158,29 +150,6 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
   /// </exception>
   public MeshId AddMesh(MeshData mesh, ImageId image)
     => AddMesh(mesh, data => MeshSurface.Create(data, image));
-
-  /// <summary>Starts to send meshes to the GPU in parts, while the game goes on.</summary>
-  /// <param name="meshes">Meshes to send. They must not change until the end.</param>
-  /// <param name="bytesPerFrame">Most bytes that each call to <see cref="MeshUpload.Advance" /> sends.</param>
-  /// <exception cref="ArgumentException">A mesh is empty, or has an image, which was not given with it.</exception>
-  public MeshUpload BeginUpload(IEnumerable<MeshData> meshes, int bytesPerFrame = MeshUpload.DEFAULT_BYTES_PER_FRAME)
-    => BeginUpload(meshes, MeshSurface.Create, bytesPerFrame);
-
-  /// <summary>Starts to send meshes to the GPU in parts, while the game goes on, and shows images on them.</summary>
-  /// <param name="meshes">Meshes to send. They must not change until the end.</param>
-  /// <param name="images">
-  ///   The images of <see cref="ModelData.Images" />, in the same order. They belong to the game, and have to exist while
-  ///   the meshes are drawn.
-  /// </param>
-  /// <param name="bytesPerFrame">Most bytes that each call to <see cref="MeshUpload.Advance" /> sends.</param>
-  /// <exception cref="ArgumentException">
-  ///   A mesh is empty, or its mask is not valid, or its image is not in the list, was removed, or is not of this renderer.
-  /// </exception>
-  public MeshUpload BeginUpload(IEnumerable<MeshData> meshes, IReadOnlyList<ImageId> images,
-    int bytesPerFrame = MeshUpload.DEFAULT_BYTES_PER_FRAME) {
-    ArgumentNullException.ThrowIfNull(images);
-    return BeginUpload(meshes, mesh => MeshSurface.Create(mesh, images), bytesPerFrame);
-  }
 
   /// <summary>Releases a mesh. What was already drawn is not affected, and the next frames cannot use it.</summary>
   /// <exception cref="ArgumentException">The mesh was already removed, or is not of this renderer.</exception>
@@ -224,6 +193,136 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
   /// </exception>
   public ImageId AddImage(TextureData texture, ImageFilter filter = ImageFilter.Linear)
     => AddImage(ImageSource.Create(texture, filter, _device.Supports, nameof(texture)));
+
+  /// <summary>Releases an image. What was already drawn is not affected, and the next frames cannot use it.</summary>
+  /// <exception cref="ArgumentException">The image was already removed, or is not of this renderer.</exception>
+  public void RemoveImage(ImageId image) {
+    _device.Verify();
+    ObjectDisposedException.ThrowIf(_isDisposed, this);
+    _images!.Remove(image);
+  }
+
+  /// <summary>
+  ///   Sends a color table to the GPU at once, for <see cref="RenderFrame.ColorLookup" />, where it stays until it is
+  ///   removed or the renderer is disposed.
+  /// </summary>
+  /// <param name="table">Table for colors in sRGB. What it has below 0 or above 1 is cut.</param>
+  /// <exception cref="ArgumentOutOfRangeException">
+  ///   The size is not from <see cref="ColorTableData.LEAST_SIZE" /> to <see cref="ColorTableData.GREATEST_SIZE" />, or
+  ///   the number of values is not the one of the size.
+  /// </exception>
+  /// <exception cref="ArgumentException">A value is not finite.</exception>
+  public ColorTableId AddColorTable(ColorTableData table) {
+    ArgumentNullException.ThrowIfNull(table);
+    _device.Verify();
+    ObjectDisposedException.ThrowIf(_isDisposed, this);
+    return _colorTables!.Add(table);
+  }
+
+  /// <summary>Releases a color table. What was already drawn is not affected, and the next frames cannot use it.</summary>
+  /// <exception cref="ArgumentException">The table was already removed, or is not of this renderer.</exception>
+  [SuppressMessage("ReSharper", "UnusedMember.Global",
+    Justification = "For a game that loads the looks of each place. The showcase keeps all of its own.")]
+  public void RemoveColorTable(ColorTableId table) {
+    _device.Verify();
+    ObjectDisposedException.ThrowIf(_isDisposed, this);
+    _colorTables!.Remove(table);
+  }
+
+  /// <summary>
+  ///   Creates the textures that the effects of a frame need, and what draws its liquids, so that the first one that has
+  ///   them does not take the time to do it, such as while the game loads. Nothing of it is seen, and it is never required.
+  ///   The textures stay until <see cref="ReleaseUnusedTextures" /> finds them unused, and are created again when the window
+  ///   changes its size, even while the effects are off. Preparing other effects adds to them, and preparing the same ones
+  ///   does nothing. With the window minimized, the next frame creates them.
+  /// </summary>
+  /// <param name="frame">
+  ///   Frame with the <see cref="RenderFrame.DepthOfField" />, the <see cref="RenderFrame.Air" />, the
+  ///   <see cref="RenderFrame.AmbientOcclusion" />, the <see cref="RenderFrame.Projection" />, and the
+  ///   <see cref="RenderFrame.Resolution" /> that the game will use. The rest of it does not matter, so it can be empty.
+  /// </param>
+  /// <param name="hasTransparent">
+  ///   Whether something transparent will be seen with depth of field, or with a liquid and the
+  ///   <see cref="RenderFrame.AmbientOcclusion" />, which need more textures.
+  /// </param>
+  /// <param name="hasLiquids">
+  ///   Whether there will be liquids. What draws them is not the same with depth of field, or with the air, so a game
+  ///   that turns these on and off prepares each way that it uses.
+  /// </param>
+  public void Prepare(RenderFrame frame, bool hasTransparent = true, bool hasLiquids = false) {
+    ArgumentNullException.ThrowIfNull(frame);
+    _device.Verify();
+    ObjectDisposedException.ThrowIf(_isDisposed, this);
+    var size = _device.WindowSize;
+    var (width, height) = ((uint)size.X, (uint)size.Y);
+    var area = SceneArea.Create(frame.Resolution, width, height);
+    var asked = OptionalTextures.Create(frame, area, hasTransparent, hasTransparent && hasLiquids);
+    var shape = asked.Air ? AirShape.Create(frame.Projection, width, height) : _airShape;
+    if (!_device.IsMinimized) { CreateTextures(area, asked | _prepared, shape.GetSize(width, height)); }
+
+    // Only now, so that the next frames do not try again what failed here. A frame that is stretched uses the texture for
+    // it in any case, and the others do not need one.
+    _airShape = shape;
+    _prepared |= asked with { Finished = false };
+    if (hasLiquids && !_device.IsMinimized) { PrepareLiquids(frame); }
+  }
+
+  /// <summary>
+  ///   Releases the textures that the last frame did not use, even if they were prepared: the ones of the depth of field,
+  ///   the ones that it only needs for what is transparent, also behind a liquid, the ones of the light in the air, and of
+  ///   a scene with another size than the window. The next frame that needs them creates them again, which takes time,
+  ///   unless
+  ///   <see cref="Prepare" /> does it before.
+  ///   The last frame is the one that <see cref="Render" /> or <see cref="Capture" /> drew. Nothing waits for the GPU, so
+  ///   the memory is only free after it finishes the frames that use them.
+  /// </summary>
+  public void ReleaseUnusedTextures() {
+    _device.Verify();
+    ObjectDisposedException.ThrowIf(_isDisposed, this);
+    _prepared &= _used;
+    if (!_used.Focus) { _focus.Dispose(); }
+
+    if (!_used.Layer) { _layer.Dispose(); }
+
+    if (!_used.Air) { _air.Dispose(); }
+
+    if (!_used.Finished) { _targets.ReleaseFinished(); }
+
+    if (!_used.Solid) { _targets.ReleaseSolidDepth(); }
+  }
+
+  /// <summary>
+  ///   Starts to create a renderer in parts, for a game that shows something while it loads. Nothing else changes, and the
+  ///   device accepts no other renderer in the meantime.
+  /// </summary>
+  /// <param name="device">Device to draw with, which accepts one renderer.</param>
+  /// <param name="shaderDirectory">Directory of the compiled shaders.</param>
+  /// <exception cref="AssetException">A shader is missing or is not valid.</exception>
+  public static RendererSetup Begin(GpuDevice device, string shaderDirectory)
+    => new(new SceneRenderer(device, shaderDirectory, TimeSpan.Zero));
+
+  /// <summary>Starts to send meshes to the GPU in parts, while the game goes on.</summary>
+  /// <param name="meshes">Meshes to send. They must not change until the end.</param>
+  /// <param name="bytesPerFrame">Most bytes that each call to <see cref="MeshUpload.Advance" /> sends.</param>
+  /// <exception cref="ArgumentException">A mesh is empty, or has an image, which was not given with it.</exception>
+  public MeshUpload BeginUpload(IEnumerable<MeshData> meshes, int bytesPerFrame = MeshUpload.DEFAULT_BYTES_PER_FRAME)
+    => BeginUpload(meshes, MeshSurface.Create, bytesPerFrame);
+
+  /// <summary>Starts to send meshes to the GPU in parts, while the game goes on, and shows images on them.</summary>
+  /// <param name="meshes">Meshes to send. They must not change until the end.</param>
+  /// <param name="images">
+  ///   The images of <see cref="ModelData.Images" />, in the same order. They belong to the game, and have to exist while
+  ///   the meshes are drawn.
+  /// </param>
+  /// <param name="bytesPerFrame">Most bytes that each call to <see cref="MeshUpload.Advance" /> sends.</param>
+  /// <exception cref="ArgumentException">
+  ///   A mesh is empty, or its mask is not valid, or its image is not in the list, was removed, or is not of this renderer.
+  /// </exception>
+  public MeshUpload BeginUpload(IEnumerable<MeshData> meshes, IReadOnlyList<ImageId> images,
+    int bytesPerFrame = MeshUpload.DEFAULT_BYTES_PER_FRAME) {
+    ArgumentNullException.ThrowIfNull(images);
+    return BeginUpload(meshes, mesh => MeshSurface.Create(mesh, images), bytesPerFrame);
+  }
 
   /// <summary>Starts to send images of models to the GPU in parts, while the game goes on.</summary>
   /// <param name="images">Images to send, each one with its filter. Their pixels must not change until the end.</param>
@@ -277,41 +376,6 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
     return BeginImageUpload([
       .. textures.Select(texture => ImageSource.Create(texture, filter, _device.Supports, nameof(textures)))
     ], bytesPerFrame);
-  }
-
-  /// <summary>Releases an image. What was already drawn is not affected, and the next frames cannot use it.</summary>
-  /// <exception cref="ArgumentException">The image was already removed, or is not of this renderer.</exception>
-  public void RemoveImage(ImageId image) {
-    _device.Verify();
-    ObjectDisposedException.ThrowIf(_isDisposed, this);
-    _images!.Remove(image);
-  }
-
-  /// <summary>
-  ///   Sends a color table to the GPU at once, for <see cref="RenderFrame.ColorLookup" />, where it stays until it is
-  ///   removed or the renderer is disposed.
-  /// </summary>
-  /// <param name="table">Table for colors in sRGB. What it has below 0 or above 1 is cut.</param>
-  /// <exception cref="ArgumentOutOfRangeException">
-  ///   The size is not from <see cref="ColorTableData.LEAST_SIZE" /> to <see cref="ColorTableData.GREATEST_SIZE" />, or
-  ///   the number of values is not the one of the size.
-  /// </exception>
-  /// <exception cref="ArgumentException">A value is not finite.</exception>
-  public ColorTableId AddColorTable(ColorTableData table) {
-    ArgumentNullException.ThrowIfNull(table);
-    _device.Verify();
-    ObjectDisposedException.ThrowIf(_isDisposed, this);
-    return _colorTables!.Add(table);
-  }
-
-  /// <summary>Releases a color table. What was already drawn is not affected, and the next frames cannot use it.</summary>
-  /// <exception cref="ArgumentException">The table was already removed, or is not of this renderer.</exception>
-  [SuppressMessage("ReSharper", "UnusedMember.Global",
-    Justification = "For a game that loads the looks of each place. The showcase keeps all of its own.")]
-  public void RemoveColorTable(ColorTableId table) {
-    _device.Verify();
-    ObjectDisposedException.ThrowIf(_isDisposed, this);
-    _colorTables!.Remove(table);
   }
 
   /// <summary>Sets the image used by the overlay of every frame, in place of the previous one.</summary>
@@ -394,68 +458,6 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
     }
 
     capture.SubmitAndSave(command, path);
-  }
-
-  /// <summary>
-  ///   Creates the textures that the effects of a frame need, and what draws its liquids, so that the first one that has
-  ///   them does not take the time to do it, such as while the game loads. Nothing of it is seen, and it is never required.
-  ///   The textures stay until <see cref="ReleaseUnusedTextures" /> finds them unused, and are created again when the window
-  ///   changes its size, even while the effects are off. Preparing other effects adds to them, and preparing the same ones
-  ///   does nothing. With the window minimized, the next frame creates them.
-  /// </summary>
-  /// <param name="frame">
-  ///   Frame with the <see cref="RenderFrame.DepthOfField" />, the <see cref="RenderFrame.Air" />, the
-  ///   <see cref="RenderFrame.AmbientOcclusion" />, the <see cref="RenderFrame.Projection" />, and the
-  ///   <see cref="RenderFrame.Resolution" /> that the game will use. The rest of it does not matter, so it can be empty.
-  /// </param>
-  /// <param name="hasTransparent">
-  ///   Whether something transparent will be seen with depth of field, or with a liquid and the
-  ///   <see cref="RenderFrame.AmbientOcclusion" />, which need more textures.
-  /// </param>
-  /// <param name="hasLiquids">
-  ///   Whether there will be liquids. What draws them is not the same with depth of field, or with the air, so a game
-  ///   that turns these on and off prepares each way that it uses.
-  /// </param>
-  public void Prepare(RenderFrame frame, bool hasTransparent = true, bool hasLiquids = false) {
-    ArgumentNullException.ThrowIfNull(frame);
-    _device.Verify();
-    ObjectDisposedException.ThrowIf(_isDisposed, this);
-    var size = _device.WindowSize;
-    var (width, height) = ((uint)size.X, (uint)size.Y);
-    var area = SceneArea.Create(frame.Resolution, width, height);
-    var asked = OptionalTextures.Create(frame, area, hasTransparent, hasTransparent && hasLiquids);
-    var shape = asked.Air ? AirShape.Create(frame.Projection, width, height) : _airShape;
-    if (!_device.IsMinimized) { CreateTextures(area, asked | _prepared, shape.GetSize(width, height)); }
-
-    // Only now, so that the next frames do not try again what failed here. A frame that is stretched uses the texture for
-    // it in any case, and the others do not need one.
-    _airShape = shape;
-    _prepared |= asked with { Finished = false };
-    if (hasLiquids && !_device.IsMinimized) { PrepareLiquids(frame); }
-  }
-
-  /// <summary>
-  ///   Releases the textures that the last frame did not use, even if they were prepared: the ones of the depth of field,
-  ///   the ones that it only needs for what is transparent, also behind a liquid, the ones of the light in the air, and of
-  ///   a scene with another size than the window. The next frame that needs them creates them again, which takes time,
-  ///   unless
-  ///   <see cref="Prepare" /> does it before.
-  ///   The last frame is the one that <see cref="Render" /> or <see cref="Capture" /> drew. Nothing waits for the GPU, so
-  ///   the memory is only free after it finishes the frames that use them.
-  /// </summary>
-  public void ReleaseUnusedTextures() {
-    _device.Verify();
-    ObjectDisposedException.ThrowIf(_isDisposed, this);
-    _prepared &= _used;
-    if (!_used.Focus) { _focus.Dispose(); }
-
-    if (!_used.Layer) { _layer.Dispose(); }
-
-    if (!_used.Air) { _air.Dispose(); }
-
-    if (!_used.Finished) { _targets.ReleaseFinished(); }
-
-    if (!_used.Solid) { _targets.ReleaseSolidDepth(); }
   }
 
   private static void VerifySize(int width, int height, byte[] pixels, string parameter)

@@ -87,14 +87,14 @@ A row is added in the same change that makes a showcase use what it describes.
 
 ## Platform
 
-| Capability                                                                           | Showcase                       |
-| ------------------------------------------------------------------------------------ | ------------------------------ |
-| [The window](../Platform.md#the-window), its events, and its size in pixels          | [Lighting](lighting/Home.md)   |
-| [Pictures](../Platform.md#pictures-without-a-graphics-card) before there is a device | Every one with a window        |
-| [Text input](../Platform.md#text-input) turned on while a field is edited            | [Interface](interface/Home.md) |
-| [Controllers](../Platform.md#controllers) that connect and disconnect                | [Input](input/Home.md)         |
-| [Labels](../Platform.md#labels) of keys and buttons                                  | [Input](input/Home.md)         |
-| [Sound](../Platform.md#sound) sent to the sound card                                 | [Audio](audio/Home.md)         |
+| Capability                                                                                     | Showcase                       |
+| ---------------------------------------------------------------------------------------------- | ------------------------------ |
+| [The window](../Platform.md#the-window), its events, and its size, through [Hosting](#hosting) | [Lighting](lighting/Home.md)   |
+| [Pictures](../Platform.md#pictures-without-a-graphics-card) before there is a device           | Every one with a window        |
+| [Text input](../Platform.md#text-input) turned on while a field is edited                      | [Interface](interface/Home.md) |
+| [Controllers](../Platform.md#controllers) that connect and disconnect                          | [Input](input/Home.md)         |
+| [Labels](../Platform.md#labels) of keys and buttons                                            | [Input](input/Home.md)         |
+| [Sound](../Platform.md#sound) sent to the sound card                                           | [Audio](audio/Home.md)         |
 
 ## Graphics
 
@@ -187,6 +187,17 @@ A row is added in the same change that makes a showcase use what it describes.
 | [Server](../Network.md#server) on a chosen address and port                              | [Network](network/Home.md)                 |
 | [Encryption](../Network.md#on-the-internet) by a proxy in front of the server            | [Network](network/Home.md#with-encryption) |
 | [Limits](../Network.md#limits) set by `NetworkOptions`                                   | [Network](network/Home.md)                 |
+
+## Hosting
+
+| Capability                                                                         | Showcase                     |
+| ---------------------------------------------------------------------------------- | ---------------------------- |
+| [The life of a game](../Hosting.md#the-life-of-a-game), from its window to its end | [Lighting](lighting/Home.md) |
+| [Loading](../Hosting.md#loading) in another thread, with steps                     | [Lighting](lighting/Home.md) |
+| Loading that is [cancelled](../Hosting.md#loading) with the window                 | [Assets](assets/Home.md)     |
+| A [screen](../Hosting.md#the-screen) of its own, while the game loads              | [Lighting](lighting/Home.md) |
+| [Sound](../Hosting.md#what-a-game-receives) that starts with the game              | [Audio](audio/Home.md)       |
+| [Sending](../Graphics.md#what-a-game-sends) without knowing the renderer           | [Assets](assets/Home.md)     |
 
 ## Engine
 

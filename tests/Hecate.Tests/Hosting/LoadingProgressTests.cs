@@ -1,16 +1,16 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
-using Prototype.Loading;
+using Hecate.Hosting;
 
-namespace Hecate.Tests.Prototypes.Loading;
+namespace Hecate.Tests.Hosting;
 
 public sealed class LoadingProgressTests {
   private const float FRAME = 1f / 60;
 
   [Fact]
   public void AddsTheDeviceTheRendererAndTheSteps() {
-    var progress = new LoadingProgress(2);
+    var progress = new LoadingProgress { Steps = 2 };
     Assert.Equal(0, progress.Loaded);
     progress.SetDevice();
     Assert.Equal(0.25f, progress.Loaded, 4);
@@ -25,7 +25,7 @@ public sealed class LoadingProgressTests {
 
   [Fact]
   public void WithoutStepsTheRendererIsTheEnd() {
-    var progress = new LoadingProgress(0);
+    var progress = new LoadingProgress { Steps = 0 };
     Assert.Equal(0, progress.Loaded);
     progress.SetDevice();
     progress.SetRenderer(1);
@@ -42,7 +42,7 @@ public sealed class LoadingProgressTests {
 
   [Fact]
   public void GoesIntoTheDeviceButNeverReachesItsEnd() {
-    var progress = new LoadingProgress(2);
+    var progress = new LoadingProgress { Steps = 2 };
     Assert.InRange(Wait(progress, 6000), 0.1f, 0.24f);
   }
 
@@ -54,7 +54,7 @@ public sealed class LoadingProgressTests {
 
   [Fact]
   public void ShowsOnlyWhatExistsOfTheRenderer() {
-    var progress = new LoadingProgress(2);
+    var progress = new LoadingProgress { Steps = 2 };
     progress.SetDevice();
     progress.SetRenderer(0.5f);
     Assert.Equal(progress.Loaded, Wait(progress, 600));
@@ -73,13 +73,13 @@ public sealed class LoadingProgressTests {
 
   [Fact]
   public void ReachesTheEndInHalfASecond() {
-    var progress = new LoadingProgress(3);
+    var progress = new LoadingProgress { Steps = 3 };
     progress.Finish();
     Assert.Equal(1, Wait(progress, 30));
   }
 
   private static LoadingProgress CreateReady(int steps) {
-    var progress = new LoadingProgress(steps);
+    var progress = new LoadingProgress { Steps = steps };
     progress.SetDevice();
     progress.SetRenderer(1);
     return progress;

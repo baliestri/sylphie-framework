@@ -46,6 +46,13 @@ Console.WriteLine(File.Exists("triangle.png")); // True
 - `SetVerticalSync(false)` draws as fast as possible, for measurements. VSync is on by default.
 - A debug build of the module turns on the validation of Direct3D 12.
 
+### What a game sends
+
+`IGraphicsResources` is the part of `SceneRenderer` that sends, prepares, and removes meshes, images, and color tables,
+and says which formats the graphics card reads. It does not draw. [Hosting](Hosting.md) gives it to a game, and code that
+only knows it can be tested with one that has no graphics card. Its uploads are `IUpload<T>`, which `MeshUpload` and
+`ImageUpload` implement.
+
 ### Creating them behind a loading screen
 
 The constructors return only when everything exists, and the window shows nothing until then. `GpuDevice.Begin` and

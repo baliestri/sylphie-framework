@@ -26,10 +26,12 @@ What to run before a commit is in [CONTRIBUTING](../CONTRIBUTING.md#before-you-s
 
 ## Referencing the modules
 
-The modules are on [NuGet](https://www.nuget.org/profiles/baliestri), as pre-releases. `Hecate.Engine` brings every module
-that a game needs to draw, and [Roxy DOTS](https://github.com/baliestri/roxy-dots) with its generators:
+The modules are on [NuGet](https://www.nuget.org/profiles/baliestri), as pre-releases. `Hecate.Hosting` opens the window
+and runs the game. `Hecate.Engine` brings every module that a game needs to draw, and
+[Roxy DOTS](https://github.com/baliestri/roxy-dots) with its generators:
 
 ```bash
+dotnet add package Hecate.Hosting --prerelease
 dotnet add package Hecate.Engine --prerelease
 ```
 
@@ -41,6 +43,7 @@ A project can also reference the modules straight from the repository, such as f
 ```xml
 <ItemGroup>
   <ProjectReference Include="path/to/src/Hecate.Engine/Hecate.Engine.csproj" />
+  <ProjectReference Include="path/to/src/Hecate.Hosting/Hecate.Hosting.csproj" />
   <PackageReference Include="Roxy.Entities" Version="1.6.0" />
 </ItemGroup>
 ```
@@ -51,77 +54,72 @@ take package versions from `Directory.Packages.props`.
 ## A first window
 
 This complete `Program.cs` opens a window with a cube on the ground. `Q` and `E` turn the camera, the wheel zooms, and
-`Esc` closes it:
+`Esc` closes it. [Hosting](Hosting.md) opens the window and calls the game:
 
 ```csharp
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Numerics;
 using Hecate.Assets;
 using Hecate.Core;
 using Hecate.Engine;
 using Hecate.Graphics;
+using Hecate.Hosting;
 using Hecate.Input;
-using Hecate.Platform;
 
-// Declared in the order of creation, so that they are disposed in the opposite one.
-using var window = new SdlWindow(1280, 720, "First window");
-using var device = new GpuDevice(window);
-using var renderer = new SceneRenderer(device, Path.Combine(AppContext.BaseDirectory, "Shaders"));
+return GameHost.Run(new GameOptions("First window"), context => new FirstGame(context));
 
-var box = renderer.AddMesh(CreateBox());
-var ground = new MeshInstance(Matrix4x4.CreateScale(8, 0.2f, 8) * Matrix4x4.CreateTranslation(0, -0.1f, 0),
-  LinearColor.FromRgb(0xD9A858));
-var cube = new MeshInstance(Matrix4x4.CreateTranslation(0, 0.5f, 0), LinearColor.FromRgb(0x5FD9B4));
+internal sealed class FirstGame(GameContext context) : Game {
+  private readonly OrbitCamera _camera = new();
 
-var input = new InputState();
-var camera = new OrbitCamera();
-var frame = new RenderFrame();
-var previous = Stopwatch.GetTimestamp();
-while (true) {
-  input.BeginFrame();
-  if (!window.PumpEvents(input) || input.WasPressed(Key.Escape)) { break; }
+  private readonly MeshInstance _cube = new(Matrix4x4.CreateTranslation(0, 0.5f, 0), LinearColor.FromRgb(0x5FD9B4));
 
-  var now = Stopwatch.GetTimestamp();
-  var seconds = (float)Stopwatch.GetElapsedTime(previous, now).TotalSeconds;
-  previous = now;
+  private readonly MeshInstance _ground = new(
+    Matrix4x4.CreateScale(8, 0.2f, 8) * Matrix4x4.CreateTranslation(0, -0.1f, 0), LinearColor.FromRgb(0xD9A858));
 
-  if (input.WasPressed(Key.Q)) { camera.Turn(-1); }
+  private MeshId _box;
 
-  if (input.WasPressed(Key.E)) { camera.Turn(1); }
+  public override void Load()
+    => _box = context.Graphics.AddMesh(CreateBox());
 
-  camera.Zoom(input.Wheel);
-  camera.Update(seconds);
+  public override void Update(in GameTime time) {
+    var input = context.Input;
+    if (input.WasPressed(Key.Escape)) { context.Exit(); }
 
-  var size = window.PixelSize;
-  frame.Clear();
-  frame.View = camera.View;
-  frame.Projection = camera.GetProjection(size.X / size.Y);
-  frame.AddInstance(box, ground);
-  frame.AddInstance(box, cube);
-  if (!renderer.Render(frame)) { Thread.Sleep(16); } // Nothing to show, such as when minimized.
-}
+    if (input.WasPressed(Key.Q)) { _camera.Turn(-1); }
 
-// A box of 1 x 1 x 1 around the origin. Games load their meshes from files instead.
-static MeshData CreateBox() {
-  var vertices = new List<MeshVertex>();
-  var indices = new List<uint>();
-  ReadOnlySpan<Vector3> normals =
-    [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitY, Vector3.UnitZ, -Vector3.UnitZ];
-  foreach (var normal in normals) {
-    var side = new Vector3(normal.Y, normal.Z, normal.X);
-    var up = Vector3.Cross(normal, side);
-    var first = (uint)vertices.Count;
-    ReadOnlySpan<Vector3> corners = [-side - up, side - up, side + up, up - side];
-    foreach (var corner in corners)
-      vertices.Add(new MeshVertex((normal + corner) / 2, normal, new Vector4(1, 1, 1, 0)));
+    if (input.WasPressed(Key.E)) { _camera.Turn(1); }
 
-    indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
+    _camera.Zoom(input.Wheel);
+    _camera.Update(time.Seconds);
   }
 
-  return new MeshData("Box", [.. vertices], [.. indices]);
+  public override void Draw(RenderFrame frame, in FrameView view) {
+    frame.View = _camera.View;
+    frame.Projection = _camera.GetProjection(view.Aspect);
+    frame.AddInstance(_box, _ground);
+    frame.AddInstance(_box, _cube);
+  }
+
+  // A box of 1 x 1 x 1 around the origin. Games load their meshes from files instead.
+  private static MeshData CreateBox() {
+    var vertices = new List<MeshVertex>();
+    var indices = new List<uint>();
+    ReadOnlySpan<Vector3> normals =
+      [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitY, Vector3.UnitZ, -Vector3.UnitZ];
+    foreach (var normal in normals) {
+      var side = new Vector3(normal.Y, normal.Z, normal.X);
+      var up = Vector3.Cross(normal, side);
+      var first = (uint)vertices.Count;
+      ReadOnlySpan<Vector3> corners = [-side - up, side - up, side + up, up - side];
+      foreach (var corner in corners)
+        vertices.Add(new MeshVertex((normal + corner) / 2, normal, new Vector4(1, 1, 1, 0)));
+
+      indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
+    }
+
+    return new MeshData("Box", [.. vertices], [.. indices]);
+  }
 }
 ```
 
@@ -161,8 +159,56 @@ Models load the same, and only the message about an invalid one has less detail.
 <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
 ```
 
+## Without the host
+
+The host is a convenience: a program can create the window, the device, and the renderer, and have a loop of its own.
+This is the same window, with the same `CreateBox`:
+
+```csharp
+// Declared in the order of creation, so that they are disposed in the opposite one.
+using var window = new SdlWindow(1280, 720, "First window");
+using var device = new GpuDevice(window);
+using var renderer = new SceneRenderer(device, Path.Combine(AppContext.BaseDirectory, "Shaders"));
+
+var box = renderer.AddMesh(CreateBox());
+var ground = new MeshInstance(Matrix4x4.CreateScale(8, 0.2f, 8) * Matrix4x4.CreateTranslation(0, -0.1f, 0),
+  LinearColor.FromRgb(0xD9A858));
+var cube = new MeshInstance(Matrix4x4.CreateTranslation(0, 0.5f, 0), LinearColor.FromRgb(0x5FD9B4));
+
+var input = new InputState();
+var camera = new OrbitCamera();
+var frame = new RenderFrame();
+var previous = Stopwatch.GetTimestamp();
+while (true) {
+  input.BeginFrame();
+  if (!window.PumpEvents(input) || input.WasPressed(Key.Escape)) { break; }
+
+  var now = Stopwatch.GetTimestamp();
+  var seconds = (float)Stopwatch.GetElapsedTime(previous, now).TotalSeconds;
+  previous = now;
+
+  if (input.WasPressed(Key.Q)) { camera.Turn(-1); }
+
+  if (input.WasPressed(Key.E)) { camera.Turn(1); }
+
+  camera.Zoom(input.Wheel);
+  camera.Update(seconds);
+
+  var size = window.PixelSize;
+  frame.Clear();
+  frame.View = camera.View;
+  frame.Projection = camera.GetProjection(size.X / size.Y);
+  frame.AddInstance(box, ground);
+  frame.AddInstance(box, cube);
+  if (!renderer.Render(frame)) { Thread.Sleep(16); } // Nothing to show, such as when minimized.
+}
+```
+
+[Platform](Platform.md#rules-of-use) and [Graphics](Graphics.md#device-and-renderer) have the rules of these objects.
+
 ## Where to go next
 
+- [Hosting](Hosting.md) for loading behind a screen, fixed steps, and sound.
 - [Modules](Modules.md) for how the parts fit together.
 - [Engine](Engine.md) to keep the scene in a World instead of adding instances by hand.
 - [Assets](Assets.md) to load models made in Blender.

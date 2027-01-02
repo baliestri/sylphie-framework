@@ -1,6 +1,7 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Hecate.Assets;
 using Hecate.Platform;
@@ -24,6 +25,8 @@ public sealed unsafe partial class GpuDevice : IDisposable {
 
   /// <summary>Creates the device of a window, with VSync on.</summary>
   /// <exception cref="SdlException">The computer has no suitable graphics card.</exception>
+  [SuppressMessage("ReSharper", "UnusedMember.Global",
+    Justification = "For a program without Hecate.Hosting, which creates it in parts.")]
   public GpuDevice(SdlWindow window) : this(Attach(window), CreateHandle) { }
 
   /// <summary>Ends the creation of the device of a window that is already attached.</summary>

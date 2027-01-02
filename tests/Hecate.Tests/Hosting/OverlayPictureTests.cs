@@ -5,16 +5,16 @@ using System.Drawing;
 using System.Numerics;
 using Hecate.Assets;
 using Hecate.Graphics;
-using Prototype.Loading;
+using Hecate.Hosting;
 
-namespace Hecate.Tests.Prototypes.Loading;
+namespace Hecate.Tests.Hosting;
 
-public sealed class LoadingPictureTests {
+public sealed class OverlayPictureTests {
   /// <summary>White, red, and half of a green, which is already multiplied by its alpha.</summary>
   private readonly static ImageData _image =
     new(3, 1, [255, 255, 255, 255, 255, 0, 0, 255, 0, 128, 0, 128]);
 
-  private readonly LoadingPicture _picture = new(_image);
+  private readonly OverlayPicture _picture = new(_image);
 
   [Fact]
   public void StartsBlackAndOpaque() {

@@ -55,8 +55,8 @@ house, and nobody sees them because the house is closed. A house without a roof 
 | Make things that fall, with the emitter turned down                | `Rain` in `Effects.cs`, and `_sky` in `ParticleStage.cs`       |
 | Make particles that get darker with the scene                      | `DenseSmoke` in `Effects.cs`                                   |
 | Put many pictures in one image, so that effects are drawn together | `Atlas.cs`                                                     |
-| Send an image to the renderer, and remove it                       | `Program.cs`                                                   |
-| Measure each part of a frame                                       | The loop in `Program.cs`, and `Measurements.cs`                |
+| Send an image to the renderer, and remove it                       | `ChangeImage` in `ParticlesGame.cs`                            |
+| Measure each part of a frame                                       | `HasMeasured` in `ParticlesGame.cs`, and `Measurements.cs`     |
 | Show measures without allocating in each frame                     | `Readings.cs`                                                  |
 | Make a panel that can be hidden, over a scene                      | `PlaygroundPanel.cs`                                           |
 | Test a panel without a window                                      | `PlaygroundPanelTests.cs` in the tests                         |
@@ -73,7 +73,7 @@ house, and nobody sees them because the house is closed. A house without a roof 
 | [Assets](../../Assets.md)       | The meshes and the image that are made in code            |
 | [Core](../../Core.md)           | Linear colors, and the signals that the panel follows     |
 | [UI](../../UI.md)               | The panel                                                 |
-| [Platform](../../Platform.md)   | The window                                                |
+| [Hosting](../../Hosting.md)     | The window, the loading, and the frames                   |
 | [Input](../../Input.md)         | The commands below                                        |
 
 ## Running

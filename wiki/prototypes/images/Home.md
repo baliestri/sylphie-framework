@@ -89,21 +89,21 @@ models="$(wslpath -w src/prototype/Prototype.Images/Assets/Models)"
 
 ## Where each thing is
 
-| To learn how to                                             | Read                                                 |
-| ----------------------------------------------------------- | ---------------------------------------------------- |
-| Load an image with a filter                                 | `Program.cs`, and `Files` in `Pictures.cs`           |
-| Divide an image and describe its clips                      | `Pictures.cs`                                        |
-| Choose a format and read a texture prepared before          | `ReadTextures` in `Program.cs`, and `TextureFile.cs` |
-| Prepare the colors of a texture                             | `prepare` in `prepare_textures.py`                   |
-| Make something stand on the ground, with light and a shadow | `Stand` in `ImageStage.cs`                           |
-| Put an image on a wall, or on the ground                    | `AddFacing` in `ImageStage.cs`                       |
-| Move someone and choose the frame                           | `AddWalk` in `ImageStage.cs`                         |
-| Mirror an image                                             | `Mirror` in `Pictures.cs`                            |
-| Mix images with particles                                   | `AddTogether` in `ImageStage.cs`                     |
-| Send a model with its images                                | `SendMeshes` in `Program.cs`                         |
-| Put an image on a mesh made in code                         | `CreateFloor` in `Shapes.cs`                         |
-| Give a filter and a mask to a material of Blender           | `material` in `build_models.py`                      |
-| Test that the feet of every frame touch the ground          | `PicturesTests.cs` in the tests                      |
+| To learn how to                                             | Read                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------- |
+| Load an image with a filter                                 | `Load` in `ImagesGame.cs`, and `Files` in `Pictures.cs` |
+| Divide an image and describe its clips                      | `Pictures.cs`                                           |
+| Choose a format and read a texture prepared before          | `ReadTextures` in `ImagesGame.cs`, and `TextureFile.cs` |
+| Prepare the colors of a texture                             | `prepare` in `prepare_textures.py`                      |
+| Make something stand on the ground, with light and a shadow | `Stand` in `ImageStage.cs`                              |
+| Put an image on a wall, or on the ground                    | `AddFacing` in `ImageStage.cs`                          |
+| Move someone and choose the frame                           | `AddWalk` in `ImageStage.cs`                            |
+| Mirror an image                                             | `Mirror` in `Pictures.cs`                               |
+| Mix images with particles                                   | `AddTogether` in `ImageStage.cs`                        |
+| Send a model with its images                                | `SendMeshes` in `ImagesGame.cs`                         |
+| Put an image on a mesh made in code                         | `CreateFloor` in `Shapes.cs`                            |
+| Give a filter and a mask to a material of Blender           | `material` in `build_models.py`                         |
+| Test that the feet of every frame touch the ground          | `PicturesTests.cs` in the tests                         |
 
 ## Modules
 
@@ -115,7 +115,7 @@ models="$(wslpath -w src/prototype/Prototype.Images/Assets/Models)"
 | [Engine](../../Engine.md)       | The cameras, and the extraction of the particles        |
 | [Particles](../../Particles.md) | The fire and the smoke                                  |
 | [Core](../../Core.md)           | Linear colors                                           |
-| [Platform](../../Platform.md)   | The window                                              |
+| [Hosting](../../Hosting.md)     | The window, the loading, and the frames                 |
 | [Input](../../Input.md)         | The commands below                                      |
 
 ## Running

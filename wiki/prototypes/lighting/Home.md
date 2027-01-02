@@ -23,12 +23,12 @@ file: the shapes are built in code.
 | Add a point light, and give it a color above 1                 | `AddLamp` in `LightingScene.cs`                                   |
 | Make a surface glow, which is what blooms                      | `CreateBall` in `Shapes.cs`, where W of the color is the emission |
 | Add many point lights                                          | `AddLamps` in `LightingScene.cs`                                  |
-| Measure how long the frames take                               | `FrameStatistics.cs`, and the loop in `Program.cs`                |
-| Move the camera over the ground                                | `Move` in `LightingScene.cs`, and the loop in `Program.cs`        |
+| Measure how long the frames take                               | `FrameStatistics.cs`, and `HasMeasured` in `LightingGame.cs`      |
+| Move the camera over the ground                                | `Move` in `LightingScene.cs`, and `Update` in `LightingGame.cs`   |
 | Build a mesh without a file                                    | `Shapes.cs`                                                       |
 | Place, size, and tint a copy of a mesh                         | `Place` in `LightingScene.cs`                                     |
 | Make an instance [transparent](../../Graphics.md#transparency) | `Place` and `AddFading` in `LightingScene.cs`                     |
-| Open the window, draw, and capture                             | `Program.cs`                                                      |
+| Open the window, draw, and capture                             | `Program.cs`, and `LightingGame.cs`                               |
 
 Ambient occlusion and bloom have the values of a new frame here. A game can
 [change them or turn them off](../../Graphics.md#effects-of-the-image).
@@ -59,7 +59,7 @@ the time, turn the camera with `Q` and `E`, and compare the same shapes from eac
 | [Engine](../../Engine.md)     | The isometric camera                                 |
 | [Assets](../../Assets.md)     | The mesh that the shapes are written to              |
 | [Core](../../Core.md)         | Linear colors                                        |
-| [Platform](../../Platform.md) | The window                                           |
+| [Hosting](../../Hosting.md)   | The window, the loading, and the frames              |
 | [Input](../../Input.md)       | The keys below                                       |
 
 ## Running

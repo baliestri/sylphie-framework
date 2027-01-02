@@ -40,20 +40,20 @@ internal sealed class Stage {
   private readonly Water _water;
   private readonly (MeshId Mesh, Matrix4x4 World) _wheel;
 
-  /// <param name="renderer">Renderer that receives the meshes and the images.</param>
+  /// <param name="graphics">What receives the meshes and the images.</param>
   /// <param name="options">What to show.</param>
   /// <param name="model">What <see cref="LoadModel" /> returns.</param>
   /// <param name="canopy">The leaves over the place, from <see cref="Canopy.Build" />.</param>
-  public Stage(SceneRenderer renderer, Options options, ModelData model, MeshData canopy) {
+  public Stage(IGraphicsResources graphics, Options options, ModelData model, MeshData canopy) {
     var meshes = model.Meshes;
     // The first mesh of each image has its name, so another density can replace it.
     var images = model.Images.Select((image, index) => options.Images is { } directory
-      ? renderer.AddImage(ImageLoader.Load(Path.Combine(directory,
+      ? graphics.AddImage(ImageLoader.Load(Path.Combine(directory,
           $"{meshes.First(mesh => mesh.Image == index && IsMaterial(mesh.Name)).Name.ToLowerInvariant()}.png")),
         image.Filter)
-      : renderer.AddImage(image)).ToArray();
-    var ids = meshes.Select(mesh => renderer.AddMesh(mesh, images[mesh.Image.GetValueOrDefault()])).ToArray();
-    _canopy = renderer.AddMesh(canopy, images[Find("Leaves").Image.GetValueOrDefault()]);
+      : graphics.AddImage(image)).ToArray();
+    var ids = meshes.Select(mesh => graphics.AddMesh(mesh, images[mesh.Image.GetValueOrDefault()])).ToArray();
+    _canopy = graphics.AddMesh(canopy, images[Find("Leaves").Image.GetValueOrDefault()]);
     _placed = [
       .. model.Nodes.Where(node => node.Mesh is not null && node.Name is not "Wheel").Select((node, index)
         => new Placed(ids[node.Mesh.GetValueOrDefault()], new MeshInstance(node.World, GetTint(node.Name, index))))
@@ -62,8 +62,8 @@ internal sealed class Stage {
     _wheel = (ids[wheel.Mesh.GetValueOrDefault()], wheel.World);
     _standing = [.. _names.Select(name => GetNode(name).World.Translation)];
     _lantern = new PointLight(GetNode("Lantern").World.Translation, 4.2f, new Vector3(1, 0.6f, 0.26f) * 3.4f);
-    _people = renderer.AddImage(ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, PEOPLE)), ImageFilter.Nearest);
-    _water = new Water(renderer, model, images, options.SunDirection);
+    _people = graphics.AddImage(ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, PEOPLE)), ImageFilter.Nearest);
+    _water = new Water(graphics, model, images, options.SunDirection);
 
     MeshData Find(string name) {
       return meshes.First(mesh => string.Equals(mesh.Name, name, StringComparison.Ordinal));

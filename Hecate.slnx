@@ -17,6 +17,7 @@
     <Project Path="src/Hecate.Core/Hecate.Core.csproj" />
     <Project Path="src/Hecate.Engine/Hecate.Engine.csproj" />
     <Project Path="src/Hecate.Graphics/Hecate.Graphics.csproj" />
+    <Project Path="src/Hecate.Hosting/Hecate.Hosting.csproj" />
     <Project Path="src/Hecate.Input/Hecate.Input.csproj" />
     <Project Path="src/Hecate.Network/Hecate.Network.csproj" />
     <Project Path="src/Hecate.Particles/Hecate.Particles.csproj" />

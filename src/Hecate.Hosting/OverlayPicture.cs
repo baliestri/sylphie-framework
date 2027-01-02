@@ -8,14 +8,14 @@ using System.Runtime.InteropServices;
 using Hecate.Assets;
 using Hecate.Graphics;
 
-namespace Prototype.Loading;
+namespace Hecate.Hosting;
 
 /// <summary>
 ///   Draws the plain rectangles of an overlay without a graphics card, as the renderer would: no gradients, corners, or
 ///   shadows, and no part of the source outside of its image.
 /// </summary>
 /// <param name="image">Image of the overlay.</param>
-internal sealed class LoadingPicture(ImageData image) {
+internal sealed class OverlayPicture(ImageData image) {
   private uint[] _pixels = [];
 
   /// <summary>Width of the last picture.</summary>

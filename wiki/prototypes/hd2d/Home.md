@@ -233,5 +233,5 @@ Only another size of the pixels is noticed, as one longer frame.
 | [Graphics](../../Graphics.md)   | Everything on the screen                                    |
 | [Input](../../Input.md)         | Walking, the camera, and the shortcuts                      |
 | [Particles](../../Particles.md) | The fire, the smoke, the rain, and the altar                |
-| [Platform](../../Platform.md)   | The window                                                  |
+| [Hosting](../../Hosting.md)     | The window, the loading, and the frames                     |
 | [UI](../../UI.md)               | The panel                                                   |

@@ -32,20 +32,20 @@ change them.
 | Turn off the actions of the game while a screen is open               | `Update` in `InputStage.cs`                         |
 | Wait for a key, handle conflicts, and go back to the defaults         | `BindingsList.cs`                                   |
 | Save and load the choices of the player                               | `BindingsFile.cs`                                   |
-| Vibrate the controller                                                | The loop in `Program.cs`                            |
+| Vibrate the controller                                                | `Update` in `InputGame.cs`                          |
 | Test actions without a window                                         | `TestPlayer.cs` in the tests                        |
 
 ## Modules
 
-| Module                        | Used for                                                           |
-| ----------------------------- | ------------------------------------------------------------------ |
-| [Input](../../Input.md)       | The devices, the actions, the maps, and the bindings               |
-| [Platform](../../Platform.md) | The window, the controllers, and the names of the keys and buttons |
-| [UI](../../UI.md)             | The panels, the list of bindings, and the drawing of the field     |
-| [Core](../../Core.md)         | The signals that tell the interface what changed                   |
-| [Graphics](../../Graphics.md) | The renderer and the capture                                       |
-| [Engine](../../Engine.md)     | Sending the interface to the renderer                              |
-| [Assets](../../Assets.md)     | The error of a missing font                                        |
+| Module                        | Used for                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| [Input](../../Input.md)       | The devices, the actions, the maps, and the bindings                                      |
+| [Hosting](../../Hosting.md)   | The window, the loading, the frames, the vibration, and the names of the keys and buttons |
+| [UI](../../UI.md)             | The panels, the list of bindings, and the drawing of the field                            |
+| [Core](../../Core.md)         | The signals that tell the interface what changed                                          |
+| [Graphics](../../Graphics.md) | The renderer and the capture                                                              |
+| [Engine](../../Engine.md)     | Sending the interface to the renderer                                                     |
+| [Assets](../../Assets.md)     | The error of a missing font                                                               |
 
 ## Running
 

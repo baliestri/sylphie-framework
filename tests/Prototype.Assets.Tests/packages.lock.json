@@ -157,6 +157,16 @@
           "ppy.SDL3-CS": "[2026.1217.0, )"
         }
       },
+      "hecate.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "Hecate.Assets": "[1.0.0, )",
+          "Hecate.Core": "[1.0.0, )",
+          "Hecate.Graphics": "[1.0.0, )",
+          "Hecate.Input": "[1.0.0, )",
+          "Hecate.Platform": "[1.0.0, )"
+        }
+      },
       "hecate.input": {
         "type": "Project",
         "dependencies": {
@@ -188,6 +198,7 @@
           "Hecate.Core": "[1.0.0, )",
           "Hecate.Engine": "[1.0.0, )",
           "Hecate.Graphics": "[1.0.0, )",
+          "Hecate.Hosting": "[1.0.0, )",
           "Hecate.Input": "[1.0.0, )",
           "Hecate.Platform": "[1.0.0, )",
           "Hecate.UI": "[1.0.0, )"

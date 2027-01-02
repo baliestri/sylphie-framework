@@ -18,7 +18,8 @@ const DECLARED: readonly { label: string; pages: Readonly<Record<string, string>
     label: "Start",
     pages: {
       "getting-started": "Requirements, building, referencing the modules, and a first window.",
-      modules: "What each module may depend on, and the units and axes that all of them share."
+      modules: "What each module may depend on, and the units and axes that all of them share.",
+      hosting: "The life of a game: its window, its loading, its time, and its end."
     }
   },
   {

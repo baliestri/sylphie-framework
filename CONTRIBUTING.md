@@ -191,9 +191,10 @@ The workflow has no key of NuGet. It uses [trusted publishing](https://learn.mic
 which needs a policy on nuget.org for `release.yml` and the environment `nuget`, and the name of the account in the
 variable `NUGET_USER` of the repository.
 
-[`pack-and-verify.sh`](.github/scripts/pack-and-verify.sh) makes the packages in `artifacts/packages` and installs
-`Hecate.Engine` in a small game, to see that the shaders and the symbols arrive with it. Run it after changing what a
-package has. A new module needs a `Description` in its project.
+[`pack-and-verify.sh`](.github/scripts/pack-and-verify.sh) makes the packages in `artifacts/packages` and installs them
+in small games, which have the examples of the README, of Hosting, and of Getting started, to see that the shaders and
+the symbols arrive with them. Run it after changing what a package has. A new module needs a `Description` in its
+project.
 
 ## Conventions
 
@@ -212,7 +213,7 @@ package has. A new module needs a `Description` in its project.
   other prototype, mentions nothing of a game, and accepts `--capture`. One without a window has a tour instead, which
   checks what it shows. `ShowcaseRulesTests` checks what it can of this. `Prototype.Hd2d` and `Prototype.Watermill` are
   the exceptions to the one capability: they show a look that comes from several of them together. One with a window
-  imports `Loading.props` and loads behind its `LoadingScreen`. One can have a tool in
+  runs with `Hecate.Hosting`, imports `Loading.props`, and loads behind its `LogoScreen`. One can have a tool in
   `src/prototype/Prototype.<Feature>.Builder`, which runs in its build. The showcase does not use the code of the tool,
   and the page and the tests of the showcase are of both.
 - **A changed message changes the version.** In the network showcase, it is `CounterProtocol.VERSION`.

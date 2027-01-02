@@ -3,11 +3,10 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace Prototype.Loading;
+namespace Hecate.Hosting;
 
-/// <summary>How much of a showcase is loaded, and how much of it the screen shows, which never jumps.</summary>
-/// <param name="steps">How many steps come after the device and the renderer.</param>
-internal sealed class LoadingProgress(int steps) {
+/// <summary>How much of a game is loaded, and how much of it the screen shows, which never jumps.</summary>
+internal sealed class LoadingProgress {
   private const float DEVICE = 0.25f; // Part of the progress that belongs to it, as the next one.
   private const float RENDERER = 0.3f;
   private const float RATE = 8; // Part of what is left that appears in each second.
@@ -20,6 +19,9 @@ internal sealed class LoadingProgress(int steps) {
   private bool _hasDevice;
   private float _renderer;
   private float _waited;
+
+  /// <summary>How many steps come after the device and the renderer.</summary>
+  public int Steps { get; set; }
 
   /// <summary>What the screen shows, from 0 to 1.</summary>
   public float Shown { get; private set; }
@@ -52,7 +54,7 @@ internal sealed class LoadingProgress(int steps) {
 
   /// <summary>Counts every step, even the ones that did not come.</summary>
   public void Finish()
-    => (_hasDevice, _renderer, _done) = (true, 1, steps);
+    => (_hasDevice, _renderer, _done) = (true, 1, Steps);
 
   /// <summary>Brings what is shown closer to what is loaded.</summary>
   public void Update(float seconds) {
@@ -66,5 +68,5 @@ internal sealed class LoadingProgress(int steps) {
   }
 
   private float GetPart(int done)
-    => _renderer < 1 ? 0 : steps == 0 ? 1 : Math.Min((float)done / steps, 1);
+    => _renderer < 1 ? 0 : Steps == 0 ? 1 : Math.Min((float)done / Steps, 1);
 }
