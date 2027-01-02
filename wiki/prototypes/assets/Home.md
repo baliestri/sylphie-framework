@@ -6,7 +6,8 @@ game can have its own pipeline: a tool prepares the files of the artists before,
 ![The mill, with a panel that says what each texture took from the pack](mill.png)
 
 **This is not a format of Hecate.** The pack belongs to the showcase, has only what the showcase needs, and can change in
-any version. Hecate gives the parts that any format needs, and the format is for each game to choose.
+any version. Hecate gives the parts that any format needs, and the format is for each game to choose. To write one,
+start with [a pipeline of a game](../../Assets.md#a-pipeline-of-a-game).
 
 ## Run it
 

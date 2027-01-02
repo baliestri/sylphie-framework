@@ -193,6 +193,33 @@ var shared = set.AddAsync("shared", (name, _) => cache.GetAsync(name));       //
 Reading straight into a `MeshVertex[]` is fast, but its size and the order of its fields can change between versions of
 Hecate. A format that does this needs a version of its own, and has to refuse or prepare again what another one wrote.
 
+### A pipeline of a game
+
+PNG, GLB, and TTF are good to work with, and the loaders are enough to start. Later, a game can prepare its files before,
+with its own tool and its own format. Hecate has no format for this and does not ask for one. It has what each step needs:
+
+| Step                                       | Use                                                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| A tool reads the files of the artists      | `ModelLoader`, `ImageLoader`, and the others, which need no window                                          |
+| It prepares the meshes                     | `MeshVertex`, `MeshData`, and [its warning](#content-written-as-it-is-in-memory)                            |
+| It prepares the textures                   | [`TextureData`](Graphics.md#textures-prepared-before), in the formats that suit each one                    |
+| The game loads many at once, with progress | [`AddAsync`](#assets-that-a-game-loads-by-itself), with a function that reads the format                    |
+| It sends them without stopping the frames  | [`BeginUpload`](Graphics.md#sending-in-parts) and [`BeginImageUpload`](Graphics.md#sending-images-in-parts) |
+| The interface takes its fonts and images   | [`Atlas` with functions](UI.md#fonts-and-images-from-anywhere)                                              |
+
+What to decide in a format, and what goes wrong without it:
+
+- **A version**, and a vertex with known values. An old file is then refused, and not shown with broken shapes.
+- **Names in the format** for its kinds of data. The numbers of an `enum` of Hecate can change.
+- **An index**, with each asset compressed by itself. Otherwise, one texture needs the whole file.
+- **Limits.** Check every size, place, and reference before taking memory for it. A damaged file can ask for all of it.
+- **Both formats of a texture**, or a rule for the card that does not read one of them. Choose before reading.
+- **What happens when the player leaves in the middle:** cancel the set, dispose the uploads, and remove what is already in
+  the GPU, first the meshes and then their images.
+
+The [assets showcase](prototypes/assets/Home.md) does all of this with two scenes, in code that is there to be read and
+copied, and not to be used as a library.
+
 ### With a single thread
 
 Files are decoded one at a time, outside the thread of the window. Where there is only one thread, such as in a browser,

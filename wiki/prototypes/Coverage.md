@@ -47,6 +47,7 @@ A row is added in the same change that makes a showcase use what it describes.
 | [Sounds](../Assets.md#sounds) from WAV                                                                | [Audio](audio/Home.md)         |
 | [Music](../Assets.md#music) from OGG                                                                  | [Audio](audio/Home.md)         |
 | Meshes as data, sent to the renderer                                                                  | [Lighting](lighting/Home.md)   |
+| [A pipeline of a game](../Assets.md#a-pipeline-of-a-game): a tool, a pack, and a reader               | [Assets](assets/Home.md)       |
 | [Loading](../Assets.md#assets-that-a-game-loads-by-itself) with functions of the game, and cancelling | [Assets](assets/Home.md)       |
 | [Loading](../Assets.md#loading-while-the-game-runs) files in the background, with progress            | [Scene](scene/Home.md)         |
 | Reading files [from somewhere else](../Assets.md#files-from-somewhere-else)                           | [Scene](scene/Home.md)         |
