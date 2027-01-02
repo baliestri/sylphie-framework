@@ -2,32 +2,36 @@
 // See the LICENSE file in the repository root for full license text.
 
 using Hecate.Input;
+using Hecate.Testing;
 
 namespace Prototype.Interface.Tests;
 
-public sealed class SettingsPageTests {
-  private readonly TestPlayer _player = new(Page.Settings);
+public sealed class SettingsPageTests : IDisposable {
+  private readonly TestRun<InterfaceGame> _run = Showcase.Start(Page.Settings);
 
-  private SettingsPage Settings => _player.Stage.Settings;
+  private SettingsPage Settings => _run.Game.Stage.Settings;
+
+  public void Dispose()
+    => _run.Dispose();
 
   [Fact]
   public void EveryOptionWorksWithAController() {
-    _player.Input.State.SetGamepad(true);
-    _player.Press(GamepadButton.DpadRight, GamepadButton.DpadUp, GamepadButton.DpadUp, GamepadButton.DpadUp,
+    _run.Change(state => state.SetGamepad(true));
+    _run.Press(GamepadButton.DpadRight, GamepadButton.DpadUp, GamepadButton.DpadUp, GamepadButton.DpadUp,
       GamepadButton.DpadUp, GamepadButton.DpadLeft);
     Assert.Equal(0.7f, Settings.Master);
-    _player.Press(GamepadButton.DpadDown, GamepadButton.DpadRight);
+    _run.Press(GamepadButton.DpadDown, GamepadButton.DpadRight);
     Assert.Equal(0.5f, Settings.Music);
-    _player.Press(GamepadButton.DpadDown, GamepadButton.South);
+    _run.Press(GamepadButton.DpadDown, GamepadButton.South);
     Assert.True(Settings.IsFullscreen);
-    _player.Press(GamepadButton.DpadDown, GamepadButton.DpadLeft);
+    _run.Press(GamepadButton.DpadDown, GamepadButton.DpadLeft);
     Assert.Equal(10, Settings.Distance);
     Assert.Equal(4, Settings.Saves);
   }
 
   [Fact]
   public void WhatDoesNotChangeIsNotSaved() {
-    _player.Press(Key.Right, Key.Up, Key.Up, Key.Up, Key.Up, Key.Down, Key.Down, Key.Down, Key.Down);
+    _run.Press(Key.Right, Key.Up, Key.Up, Key.Up, Key.Up, Key.Down, Key.Down, Key.Down, Key.Down);
     Assert.Equal(0, Settings.Saves);
   }
 }

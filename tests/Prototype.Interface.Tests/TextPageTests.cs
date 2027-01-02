@@ -2,78 +2,83 @@
 // See the LICENSE file in the repository root for full license text.
 
 using Hecate.Input;
+using Hecate.Testing;
 
 namespace Prototype.Interface.Tests;
 
-public sealed class TextPageTests {
-  private readonly TestPlayer _player = new(Page.Text);
+public sealed class TextPageTests : IDisposable {
+  private readonly TestRun<InterfaceGame> _run = Showcase.Start(Page.Text);
 
-  private TextPage Text => _player.Stage.Text;
+  private TextPage Text => _run.Game.Stage.Text;
+
+  public void Dispose()
+    => _run.Dispose();
 
   [Fact]
   public void WritesANoteAndClearsTheField() {
-    _player.Press(Key.Right);
-    Assert.True(_player.Stage.IsEditing);
-    _player.Run(state => state.AddText("  Olá  "));
+    _run.Press(Key.Right);
+    Assert.True(_run.Game.Stage.IsEditing);
+    _run.Type("  Olá  ");
     Assert.Equal("  Olá  ", Text.Draft);
-    _player.Press(Key.Enter);
+    _run.Press(Key.Enter);
     Assert.Equal(["Olá"], Text.Notes.Select(note => note.Text), StringComparer.Ordinal);
     Assert.Empty(Text.Draft);
   }
 
   [Fact]
   public void IgnoresAnEmptyNote() {
-    _player.Press(Key.Right);
-    _player.Run(state => state.AddText("   "));
-    _player.Press(Key.Enter);
+    _run.Press(Key.Right);
+    _run.Type("   ");
+    _run.Press(Key.Enter);
     Assert.Empty(Text.Notes);
     Assert.Equal("   ", Text.Draft);
   }
 
   [Fact]
   public void LimitsTheLength() {
-    _player.Press(Key.Right);
-    _player.Run(state => state.AddText(new string('a', TextPage.MAXIMUM + 5)));
+    _run.Press(Key.Right);
+    _run.Type(new string('a', TextPage.MAXIMUM + 5));
     Assert.Equal(TextPage.MAXIMUM, Text.Draft.Length);
   }
 
   [Fact]
   public void TheNewestNoteComesFirstAndAPressRemovesIt() {
-    _player.Press(Key.Right);
+    _run.Press(Key.Right);
     foreach (var text in (string[])["one", "same", "same"]) {
-      _player.Run(state => state.AddText(text));
-      _player.Press(Key.Enter);
+      _run.Type(text);
+      _run.Press(Key.Enter);
     }
 
     Assert.Equal(["same", "same", "one"], Text.Notes.Select(note => note.Text), StringComparer.Ordinal);
     var newest = Text.Notes[0];
-    _player.Press(Key.Down, Key.Enter);
+    _run.Press(Key.Down, Key.Enter);
     Assert.DoesNotContain(newest, Text.Notes);
     Assert.Equal(["same", "one"], Text.Notes.Select(note => note.Text), StringComparer.Ordinal);
   }
 
   [Fact]
   public void WritesWithTheController() {
-    _player.Run(state => state.SetGamepad(true));
-    var before = _player.Draw().Count;
-    _player.Press(GamepadButton.DpadRight);
-    Assert.True(_player.Draw().Count > before + 40);
-    _player.Press(GamepadButton.South, GamepadButton.North, GamepadButton.South, GamepadButton.Start);
+    _run.Change(state => state.SetGamepad(true));
+    _run.Advance();
+    var before = _run.GetQuads().Length;
+    _run.Press(GamepadButton.DpadRight);
+    Assert.True(_run.GetQuads().Length > before + 40);
+    _run.Press(GamepadButton.South, GamepadButton.North, GamepadButton.South, GamepadButton.Start);
     Assert.Equal(["1 1"], Text.Notes.Select(note => note.Text), StringComparer.Ordinal);
   }
 
   [Fact]
   public void TheSpeechAppearsLittleByLittle() {
-    _player.Stage.IsAnimated = true;
-    _player.Run(frames: 100);
+    _run.Game.Stage.IsAnimated = true;
+    _run.Advance(100);
     var speech = Text.Speech;
-    _player.Press(Key.Right, Key.Up, Key.Enter);
+    _run.Press(Key.Right, Key.Up, Key.Enter);
     Assert.NotEqual(speech, Text.Speech, StringComparer.Ordinal);
-    var before = _player.Draw().Count;
-    _player.Run(frames: 5);
-    var during = _player.Draw().Count;
+    var before = _run.GetQuads().Length;
+    _run.Advance(5);
+    var during = _run.GetQuads().Length;
     Assert.True(during > before);
-    _player.Run(frames: 100);
-    Assert.True(_player.Draw().Count > during);
+    _run.Advance(100);
+    Assert.True(_run.GetQuads().Length > during);
   }
 }

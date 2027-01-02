@@ -4,13 +4,17 @@
 using System.Drawing;
 using System.Numerics;
 using Hecate.Input;
+using Hecate.Testing;
 
 namespace Prototype.Interface.Tests;
 
-public sealed class DragPageTests {
-  private readonly TestPlayer _player = new(Page.Drag);
+public sealed class DragPageTests : IDisposable {
+  private readonly TestRun<InterfaceGame> _run = Showcase.Start(Page.Drag);
 
-  private Shelves Shelves => _player.Stage.Drag.Shelves;
+  private Shelves Shelves => _run.Game.Stage.Drag.Shelves;
+
+  public void Dispose()
+    => _run.Dispose();
 
   [Fact]
   public void TheMouseSwapsTwoPieces() {
@@ -31,7 +35,7 @@ public sealed class DragPageTests {
       Assert.NotEqual(before, GetPictures());
       Assert.Equal(before.Length, GetPictures().Length);
     });
-    _player.Run(state => state.MovePointer(Vector2.Zero, TestPlayer.Size));
+    _run.Point(Vector2.Zero);
     Assert.Equal((first, second), (Shelves[0], Shelves[1]));
     Assert.Equal(before, GetPictures());
   }
@@ -39,37 +43,36 @@ public sealed class DragPageTests {
   [Fact]
   public void AClickSendsThePieceToTheOtherShelf() {
     var center = GetCenter(GetPictures()[0]);
-    _player.Run(state => state.MovePointer(center, TestPlayer.Size));
-    _player.Run(state => state.SetButton(PointerButton.Left, true));
-    _player.Run(state => state.SetButton(PointerButton.Left, false));
+    _run.Click(center);
     Assert.Null(Shelves[0]);
     Assert.Equal(Shape.Circle, Shelves[6]);
   }
 
   [Fact]
   public void TheControllerCarriesAPiece() {
-    _player.Run(state => state.SetGamepad(true));
-    _player.Press(GamepadButton.DpadRight, GamepadButton.DpadUp, GamepadButton.West, GamepadButton.DpadRight,
+    _run.Change(state => state.SetGamepad(true));
+    _run.Advance();
+    _run.Press(GamepadButton.DpadRight, GamepadButton.DpadUp, GamepadButton.West, GamepadButton.DpadRight,
       GamepadButton.West);
     Assert.Equal((Shape.Square, Shape.Circle), (Shelves[0], Shelves[1]));
-    _player.Press(GamepadButton.West, GamepadButton.DpadRight, GamepadButton.East);
+    _run.Press(GamepadButton.West, GamepadButton.DpadRight, GamepadButton.East);
     Assert.Equal((Shape.Square, Shape.Circle), (Shelves[0], Shelves[1]));
-    Assert.False(_player.Stage.IsQuitting);
+    Assert.False(_run.Game.Stage.IsQuitting);
   }
 
   private void Drag(Vector2 from, Vector2 to, Action? during = null) {
-    _player.Run(state => state.MovePointer(from, TestPlayer.Size));
-    _player.Run(state => state.SetButton(PointerButton.Left, true));
-    _player.Run(state => state.MovePointer((from + to) / 2, TestPlayer.Size));
-    _player.Run(state => state.MovePointer(to, TestPlayer.Size));
+    _run.Point(from);
+    _run.Point(from, true);
+    _run.Point((from + to) / 2, true);
+    _run.Point(to, true);
     during?.Invoke();
-    _player.Run(state => state.SetButton(PointerButton.Left, false));
+    _run.Point(to);
   }
 
   /// <summary>Places of the pictures, which are the only large white squares.</summary>
   private RectangleF[] GetPictures()
     => [
-      .. _player.Draw().Where(quad => quad.Color == Vector4.One && quad.Area is { Width: > 60, Height: > 60 })
+      .. _run.GetQuads().Where(quad => quad.Color == Vector4.One && quad.Area is { Width: > 60, Height: > 60 })
         .Select(quad => quad.Area)
     ];
 

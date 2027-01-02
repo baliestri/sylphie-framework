@@ -8,11 +8,11 @@ namespace Prototype.Interface.Tests;
 public sealed class InterfaceStageTests {
   [Fact]
   public void TheMenuChangesThePage() {
-    var player = new TestPlayer(Page.Buttons);
-    var before = player.Draw();
-    player.Press(Key.Down, Key.Enter);
-    Assert.Equal(Page.Values, player.Stage.Page);
-    Assert.NotEqual(before, player.Draw());
+    using var run = Showcase.Start(Page.Buttons);
+    var before = run.GetQuads();
+    run.Press(Key.Down, Key.Enter);
+    Assert.Equal(Page.Values, run.Game.Stage.Page);
+    Assert.NotEqual(before, run.GetQuads());
   }
 
   [Theory]
@@ -25,31 +25,32 @@ public sealed class InterfaceStageTests {
   [InlineData(Page.Settings)]
   [InlineData(Page.Hud)]
   public void TheMenuStartsAtThePage(Page page) {
-    var player = new TestPlayer(page);
-    player.Press(Key.Enter);
-    Assert.Equal(page, player.Stage.Page);
+    using var run = Showcase.Start(page);
+    run.Press(Key.Enter);
+    Assert.Equal(page, run.Game.Stage.Page);
   }
 
   [Fact]
   public void EscapeAsksBeforeQuitting() {
-    var player = new TestPlayer(Page.Buttons);
-    player.Press(Key.Escape);
-    Assert.False(player.Stage.IsQuitting);
-    player.Press(Key.Escape, Key.Escape, Key.Enter);
-    Assert.False(player.Stage.IsQuitting);
-    player.Press(Key.Escape, Key.Right, Key.Enter);
-    Assert.True(player.Stage.IsQuitting);
+    using var run = Showcase.Start(Page.Buttons);
+    run.Press(Key.Escape);
+    Assert.False(run.Game.Stage.IsQuitting);
+    run.Press(Key.Escape, Key.Escape, Key.Enter);
+    Assert.False(run.Game.Stage.IsQuitting);
+    run.Press(Key.Escape, Key.Right, Key.Enter);
+    Assert.True(run.Game.Stage.IsQuitting);
+    Assert.False(run.IsRunning);
   }
 
   [Fact]
   public void TheMenuTurnsTheMotionOnAndOff() {
-    var player = new TestPlayer(Page.Buttons);
-    for (var page = 0; page < Enum.GetValues<Page>().Length; page++) player.Press(Key.Down);
+    using var run = Showcase.Start(Page.Buttons);
+    for (var page = 0; page < Enum.GetValues<Page>().Length; page++) run.Press(Key.Down);
 
-    player.Press(Key.Enter);
-    Assert.True(player.Stage.IsAnimated);
-    player.Press(Key.Enter);
-    Assert.False(player.Stage.IsAnimated);
+    run.Press(Key.Enter);
+    Assert.True(run.Game.Stage.IsAnimated);
+    run.Press(Key.Enter);
+    Assert.False(run.Game.Stage.IsAnimated);
   }
 
   [Theory]
@@ -57,16 +58,17 @@ public sealed class InterfaceStageTests {
   [InlineData(InputDevice.Gamepad)]
   public void TheSimulationUsesItsDevice(InputDevice device) {
     foreach (var page in Enum.GetValues<Page>()) {
-      var player = new TestPlayer(page);
-      var before = player.Draw();
+      using var run = Showcase.Start(page);
+      var before = run.GetQuads();
       for (var frame = 0; frame < Simulation.FRAMES; frame++) {
         var current = frame;
-        player.Run(state => Simulation.Play(state, page, device, current));
+        run.Change(state => Simulation.Play(state, page, device, current));
+        run.Advance();
       }
 
-      Assert.Equal(device, player.Input.Device);
-      Assert.Equal(page, player.Stage.Page);
-      Assert.NotEqual(before, player.Draw());
+      Assert.Equal(device, run.Game.Player.Device);
+      Assert.Equal(page, run.Game.Stage.Page);
+      Assert.NotEqual(before, run.GetQuads());
     }
   }
 }

@@ -58,7 +58,7 @@ The menu separates them in what everything uses, the controls, and examples made
 | Make a round map that cuts what passes its edge                      | `ComposeMap` in `HudPage.cs`                                   |
 | Draw a game behind the interface                                     | `Draw` in `InterfaceStage.cs` and `HudField.cs`                |
 | Load fonts, pictures, and symbols while the window opens             | `InterfaceFiles.cs`, and the constructor of `InterfaceGame.cs` |
-| Test a screen without a window                                       | `TestPlayer.cs` in the tests                                   |
+| Test the whole program without a window                              | `Showcase.cs` and `InterfaceGameTests.cs` in the tests         |
 
 ## Loading
 
