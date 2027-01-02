@@ -590,8 +590,8 @@ var images = upload.Complete(); // In the same order.
 using var meshes = renderer.BeginUpload(model.Meshes, images);
 ```
 
-- It accepts each `ModelImage` with its own filter, or each `ImageData` with one filter for all of them. Use two uploads
-  for images with different filters.
+- It accepts each `ModelImage` with its own filter, or each `ImageData` or [`TextureData`](#textures-prepared-before) with
+  one filter for all of them. Use two uploads for images with different filters.
 - Each call to `Advance` sends at most 4 MB, or what `bytesPerFrame` says, which is at least
   `ImageUpload.LEAST_BYTES_PER_FRAME`: 64 KB, a row of the widest image. An image that is larger than that is divided.
 - It also creates at most 4 textures, and one that is larger than a part is created by a call that does nothing else.
@@ -627,6 +627,47 @@ The frame only has a loading screen, which takes 0.2 ms by itself:
 | One of 4096 × 4096, with transparency | 36 ms                  | 3.0 ms                 | 17     |
 
 A thousand images of 64 × 64 take 250 calls, with 0.3 s of work in place of 0.7 s.
+
+### Textures prepared before
+
+An image in a PNG file is decoded and converted while the game loads. A tool of the game can do that work before, and
+write a `TextureData`, which goes to the GPU as it is. `AddImage` and `BeginImageUpload` accept it, and from then on it is
+an image like any other, for billboards and for meshes.
+
+| `TextureFormat` | Has                                              | Bytes of 2048 × 2048 | Sides                 |
+| --------------- | ------------------------------------------------ | -------------------- | --------------------- |
+| `Rgba8Srgb`     | Red, green, blue, and alpha, with a byte of each | 16 MB                | Any, from 1 to 16,384 |
+
+Hecate has no file format for them: it belongs to the tool of the game.
+
+**The colors have to be prepared in one way**: the color becomes linear, is multiplied by the alpha, and
+is encoded in sRGB again. The alpha does not change. This complete program does it with one pixel:
+
+```csharp
+using System;
+using Hecate.Assets;
+
+byte[] pixel = [255, 128, 0, 128]; // As it is in a PNG file: orange, with half of the opacity.
+for (var channel = 0; channel < 3; channel++) pixel[channel] = Multiply(pixel[channel], pixel[3]);
+
+var texture = new TextureData(1, 1, TextureFormat.Rgba8Srgb, pixel);
+Console.WriteLine(string.Join(", ", texture.Content)); // 188, 93, 0, 128
+
+static byte Multiply(byte color, byte alpha) {
+  var value = color / 255.0;
+  var linear = value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+  linear *= alpha / 255.0;
+  var encoded = linear <= 0.0031308 ? linear * 12.92 : 1.055 * Math.Pow(linear, 1 / 2.4) - 0.055;
+  return (byte)Math.Round(encoded * 255);
+}
+```
+
+- **The pixels of an `ImageData` are not ready for this.** They are multiplied by the alpha without becoming linear. The
+  renderer cannot notice it, and the borders would only look darker. Start from the colors of the original file.
+- What is empty has to be black, or its color is added to what is behind it.
+
+`GpuDevice.Supports` says whether the graphics card reads a format, so a game chooses before it loads a file. A format that
+is not read throws `NotSupportedException`, and never becomes another one in silence.
 
 ## Effects of the image
 

@@ -209,6 +209,22 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
   public ImageId AddImage(ModelImage image)
     => AddImage(ImageSource.Create(image, nameof(image)));
 
+  /// <summary>Sends a texture that is ready to the GPU at once. Nothing in it is converted or expanded.</summary>
+  /// <param name="texture">
+  ///   Texture to send, with at most 16384 pixels on each side. Its colors have to follow what <see cref="TextureData" />
+  ///   says, for billboards and for meshes.
+  /// </param>
+  /// <param name="filter">How it is stretched, whatever shows it.</param>
+  /// <exception cref="ArgumentOutOfRangeException">
+  ///   The size is not valid for the format, or the number of bytes is not the one of the size, or the format or the
+  ///   filter does not exist.
+  /// </exception>
+  /// <exception cref="NotSupportedException">
+  ///   The graphics card does not read the format. <see cref="GpuDevice.Supports" /> says it before.
+  /// </exception>
+  public ImageId AddImage(TextureData texture, ImageFilter filter = ImageFilter.Linear)
+    => AddImage(ImageSource.Create(texture, filter, _device.Supports, nameof(texture)));
+
   /// <summary>Starts to send images of models to the GPU in parts, while the game goes on.</summary>
   /// <param name="images">Images to send, each one with its filter. Their pixels must not change until the end.</param>
   /// <param name="bytesPerFrame">
@@ -241,6 +257,26 @@ public sealed unsafe partial class SceneRenderer : IDisposable {
     ArgumentNullException.ThrowIfNull(images);
     return BeginImageUpload([.. images.Select(image => ImageSource.Create(image, filter, nameof(images)))],
       bytesPerFrame);
+  }
+
+  /// <summary>Starts to send textures that are ready to the GPU in parts, while the game goes on.</summary>
+  /// <param name="textures">Textures to send. Their content must not change until the end.</param>
+  /// <param name="filter">How all of them are stretched, whatever shows them.</param>
+  /// <param name="bytesPerFrame">
+  ///   Most bytes that each call to <see cref="ImageUpload.Advance" /> sends, with what completes the rows, and at least
+  ///   <see cref="ImageUpload.LEAST_BYTES_PER_FRAME" />. Blocks are never divided.
+  /// </param>
+  /// <exception cref="ArgumentOutOfRangeException">
+  ///   The size of a texture is not valid for its format, or its number of bytes is not the one of the size, or its format
+  ///   or the filter does not exist, or the limit is too small.
+  /// </exception>
+  /// <exception cref="NotSupportedException">The graphics card does not read the format of a texture.</exception>
+  public ImageUpload BeginImageUpload(IEnumerable<TextureData> textures, ImageFilter filter = ImageFilter.Linear,
+    int bytesPerFrame = ImageUpload.DEFAULT_BYTES_PER_FRAME) {
+    ArgumentNullException.ThrowIfNull(textures);
+    return BeginImageUpload([
+      .. textures.Select(texture => ImageSource.Create(texture, filter, _device.Supports, nameof(textures)))
+    ], bytesPerFrame);
   }
 
   /// <summary>Releases an image. What was already drawn is not affected, and the next frames cannot use it.</summary>
