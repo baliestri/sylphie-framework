@@ -16,25 +16,24 @@ change them.
 
 ## Where each thing is
 
-| To learn how to                                                       | Read                                                |
-| --------------------------------------------------------------------- | --------------------------------------------------- |
-| Declare buttons, axes, sticks, and a combination, with their defaults | `PieceActions.cs`                                   |
-| Create the input of a player and activate maps                        | `ShowcaseActions.cs`                                |
-| Use actions in the rules of a game                                    | `Update` in `Piece.cs`                              |
-| Read the pointer, the sticks, and the triggers directly               | `ComposePanels` and `DrawGauges` in `InputStage.cs` |
-| Show the button of an action, for the device in use                   | `ComposePanels` in `InputStage.cs`                  |
-| Show every button of an action, and let the player choose the symbols | `BindingsList.cs`                                   |
-| Show many bindings that belong to no action of the game               | `GalleryActions.cs` and `PromptGallery.cs`          |
-| Show commands in the HUD, a tutorial, and a menu                      | `PromptExamples.cs`                                 |
-| Give the commands colors that fit what is behind them                 | `PromptBackgrounds.cs`                              |
-| Define the look of the keys and buttons, and load their symbols       | `ShowcaseTheme.cs`                                  |
-| Name a key or a button                                                | `PressedButtons.cs`                                 |
-| Turn off the actions of the game while a screen is open               | `Update` in `InputStage.cs`                         |
-| Wait for a key, handle conflicts, and go back to the defaults         | `BindingsList.cs`                                   |
-| Save and load the choices of the player                               | `BindingsFile.cs`                                   |
-| Vibrate the controller                                                | `Update` in `InputGame.cs`                          |
-| Test actions without a window                                         | `TestPlayer.cs` in the tests                        |
-| Test the whole program, from its loading to its end                   | `InputGameTests.cs` in the tests                    |
+| To learn how to                                                       | Read                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------ |
+| Declare buttons, axes, sticks, and a combination, with their defaults | `PieceActions.cs`                                      |
+| Create the input of a player and activate maps                        | `ShowcaseActions.cs`                                   |
+| Use actions in the rules of a game                                    | `Update` in `Piece.cs`                                 |
+| Read the pointer, the sticks, and the triggers directly               | `ComposePanels` and `DrawGauges` in `InputStage.cs`    |
+| Show the button of an action, for the device in use                   | `ComposePanels` in `InputStage.cs`                     |
+| Show every button of an action, and let the player choose the symbols | `BindingsList.cs`                                      |
+| Show many bindings that belong to no action of the game               | `GalleryActions.cs` and `PromptGallery.cs`             |
+| Show commands in the HUD, a tutorial, and a menu                      | `PromptExamples.cs`                                    |
+| Give the commands colors that fit what is behind them                 | `PromptBackgrounds.cs`                                 |
+| Define the look of the keys and buttons, and load their symbols       | `ShowcaseTheme.cs`                                     |
+| Name a key or a button                                                | `PressedButtons.cs`                                    |
+| Turn off the actions of the game while a screen is open               | `Update` in `InputStage.cs`                            |
+| Wait for a key, handle conflicts, and go back to the defaults         | `BindingsList.cs`                                      |
+| Save and load the choices of the player                               | `BindingsFile.cs`                                      |
+| Vibrate the controller                                                | `Update` in `InputGame.cs`                             |
+| Test the whole program, from its loading to its end                   | `ShowcaseTest.cs` and `InputGameTests.cs` in the tests |
 
 ## Modules
 

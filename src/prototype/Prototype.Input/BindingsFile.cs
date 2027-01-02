@@ -13,6 +13,9 @@ public sealed class BindingsFile(string path) {
     => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hecate", "Showcases",
       "input.json");
 
+  /// <summary>How many times the choices were saved.</summary>
+  public int Saves { get; private set; }
+
   /// <summary>Reads the choices, if there are any. Never changes the file.</summary>
   /// <returns>Why the player stays with the current bindings, or null.</returns>
   public string? Load(ActionBindings bindings) {
@@ -37,6 +40,7 @@ public sealed class BindingsFile(string path) {
       Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
       File.WriteAllText(temporary, bindings.Save());
       File.Move(temporary, path, true);
+      Saves++;
       return null;
     }
     catch (Exception error) when (error is IOException or UnauthorizedAccessException) {

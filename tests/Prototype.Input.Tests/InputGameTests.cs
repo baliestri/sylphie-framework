@@ -3,23 +3,15 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Hecate.Graphics;
-using Hecate.Hosting;
 using Hecate.Input;
-using Hecate.Testing;
-using Prototype.Loading;
 
 namespace Prototype.Input.Tests;
 
 /// <summary>Plays the whole program, from its loading screen to its end.</summary>
-public sealed class InputGameTests : IDisposable {
-  private readonly string _directory = Directory.CreateTempSubdirectory("hecate-input-").FullName;
-
-  public void Dispose()
-    => Directory.Delete(_directory, true);
-
+public sealed class InputGameTests : ShowcaseTest {
   [Fact]
   public void KeepsABindingFromOneRunToTheNext() {
-    using (var run = Start("input.json")) {
+    using (var run = Open(GetFile())) {
       run.Advance();
       Assert.NotEqual(0, run.Frame.Overlay.Length);
       run.Press(Key.F1, Key.Enter, Key.K); // The list starts at the action that runs.
@@ -28,7 +20,7 @@ public sealed class InputGameTests : IDisposable {
       Assert.False(run.IsRunning);
     }
 
-    using var next = Start("input.json");
+    using var next = Open(GetFile());
     next.Change(input =>
     {
       input.SetKey(Key.K, true);
@@ -42,7 +34,7 @@ public sealed class InputGameTests : IDisposable {
   [SuppressMessage("ReSharper", "AccessToDisposedClosure",
     Justification = "The condition is only used during the call, before the game is disposed.")]
   public void ThePieceJumpsAndLands() {
-    using var run = Start("input.json");
+    using var run = Open(GetFile());
     run.Press(Key.Space);
     Assert.True(run.Game.Stage.Piece.Height > 0);
     run.RunUntil(() => run.Game.Stage.Piece.HasLanded, TimeSpan.FromSeconds(1));
@@ -60,7 +52,7 @@ public sealed class InputGameTests : IDisposable {
   /// <summary>Returns the rectangles of every frame of a game that goes through the screens.</summary>
   private List<OverlayQuad[]> Play(string file) {
     List<OverlayQuad[]> frames = [];
-    using var run = Start(file);
+    using var run = Open(GetFile(file));
     run.Change(input => input.SetKey(Key.D, true));
     Record(20);
     run.Press(Key.Space);
@@ -79,8 +71,4 @@ public sealed class InputGameTests : IDisposable {
       }
     }
   }
-
-  private TestRun<InputGame> Start(string file)
-    => TestHost.Start(new GameOptions("Input") { Width = 1600, Height = 900, LoadingScreen = new LogoScreen() },
-      context => new InputGame(context, InputOptions.Parse([]), new BindingsFile(Path.Combine(_directory, file))));
 }
