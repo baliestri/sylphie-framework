@@ -55,6 +55,9 @@ internal sealed class LoadingView : IDisposable {
   internal void Cancel()
     => _cancellation.Cancel();
 
+  internal void WaitFor(Task work)
+    => _backend.WaitFor(work);
+
   /// <summary>Shows the window and creates its device.</summary>
   /// <exception cref="OperationCanceledException">The player closed the window.</exception>
   internal IGameDevice CreateDevice() {

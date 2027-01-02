@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Runs a game in a test, without a window, a graphics card, or a sound card, and with a clock that the test controls.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Hecate.Assets/Hecate.Assets.csproj" />
+    <ProjectReference Include="../Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../Hecate.Hosting/Hecate.Hosting.csproj" />
+    <ProjectReference Include="../Hecate.Input/Hecate.Input.csproj" />
+  </ItemGroup>
+</Project>

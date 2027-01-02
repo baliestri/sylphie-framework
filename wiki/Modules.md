@@ -15,6 +15,7 @@ server takes [Network](Network.md) and nothing that draws, and a game without mu
 | [Platform](Platform.md)   | Input                                   | `ppy.SDL3-CS`                                                           |
 | [Graphics](Graphics.md)   | Assets, Platform                        | `ppy.SDL3-CS`                                                           |
 | [Hosting](Hosting.md)     | Assets, Core, Graphics, Input, Platform |                                                                         |
+| [Testing](Testing.md)     | Assets, Graphics, Hosting, Input        |                                                                         |
 | [UI](UI.md)               | Assets, Core, Input                     |                                                                         |
 | [Particles](Particles.md) | None                                    |                                                                         |
 | [Network](Network.md)     | None                                    |                                                                         |
@@ -23,6 +24,7 @@ server takes [Network](Network.md) and nothing that draws, and a game without mu
 - Only Platform and Graphics know SDL, and no SDL type appears in their public members.
 - Only Engine knows [Roxy DOTS](https://github.com/baliestri/roxy-dots). The other modules work without an ECS.
 - Hosting runs a game without knowing the ECS, the interface, or the mixer. The others work without it.
+- Only the tests of a game use Testing, which runs it with the loop of Hosting.
 - UI and Particles do not know the renderer: they say what there is, and Engine copies it to the frame.
 - Projects see only the references they declare (`DisableTransitiveProjectReferences`), so a dependency that is not in
   this table does not compile.

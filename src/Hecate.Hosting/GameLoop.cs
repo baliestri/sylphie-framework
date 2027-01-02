@@ -110,11 +110,14 @@ internal sealed class GameLoop(IGameBackend backend, GameOptions options, Func<G
     ExceptionDispatchInfo? first = null;
     Try(() => _context?.StopSound());
     Try(() => _context?.Loading.Stop());
-    Try(() => _game?.Close());
+    var isBusy = _context?.Loading.IsBusy is true; // Then a work still uses what the game would release.
+    if (!isBusy) { Try(() => _game?.Close()); }
+
     Try(() => _renderer?.Dispose());
     Try(() => _device?.Dispose());
     Try(() => _window?.Dispose());
-    _view?.Dispose();
+    if (!isBusy) { _view?.Dispose(); }
+
     if (!hasFailed) { first?.Throw(); }
 
     void Try(Action release) {

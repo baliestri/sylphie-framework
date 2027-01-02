@@ -11,6 +11,7 @@
     <PackageReference Include="ppy.SDL3-CS" />
     <ProjectReference Include="../Hecate.Assets/Hecate.Assets.csproj" />
     <ProjectReference Include="../Hecate.Platform/Hecate.Platform.csproj" />
+    <InternalsVisibleTo Include="Hecate.Testing" />
     <InternalsVisibleTo Include="Hecate.Tests" />
   </ItemGroup>
 
