@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The showcase has the format, and neither of the two programs refers to the other one. -->
+    <Compile Include="../Prototype.Assets/Format/*.cs" LinkBase="Format" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Hecate.Assets/Hecate.Assets.csproj" />
+  </ItemGroup>
+</Project>

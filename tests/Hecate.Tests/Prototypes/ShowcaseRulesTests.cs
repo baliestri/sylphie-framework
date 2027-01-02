@@ -5,6 +5,7 @@ namespace Hecate.Tests.Prototypes;
 
 public sealed class ShowcaseRulesTests {
   private const string PROJECT = "src/prototype/Prototype.Lighting/Prototype.Lighting.csproj";
+  private const string BUILDER = "src/prototype/Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj";
   private const string TESTS = "tests/Prototype.Lighting.Tests/Prototype.Lighting.Tests.csproj";
   private const string PAGE = "wiki/prototypes/lighting/Home.md";
 
@@ -56,6 +57,91 @@ public sealed class ShowcaseRulesTests {
       "../../src/prototype/Prototype.Scene/Prototype.Scene.csproj", "../../src/Hecate.Graphics/Hecate.Graphics.csproj"
     ]));
     Assert.Equal(["Prototype.Lighting.Tests references Prototype.Scene, which is another prototype."],
+      ShowcaseRules.Check(tree.Root));
+  }
+
+  [Fact]
+  public void AcceptsAToolThatOnlyItsShowcaseUses() {
+    using var tree = CreateWithBuilder();
+    Assert.Empty(ShowcaseRules.Check(tree.Root));
+  }
+
+  /// <summary>The tool runs during the build, so the code of one never goes with the other.</summary>
+  [Theory]
+  [InlineData("")]
+  [InlineData(" ReferenceOutputAssembly=\"true\"")]
+  public void RefusesAShowcaseThatUsesTheCodeOfItsTool(string attribute) {
+    using var tree = CreateWithBuilder();
+    tree.Write(PROJECT,
+      "<Project><ItemGroup><ProjectReference Include=\"../../Hecate.Graphics/Hecate.Graphics.csproj\" />" +
+      $"<ProjectReference Include=\"../Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj\"{attribute} />" +
+      "</ItemGroup></Project>");
+    Assert.Equal(
+      ["Prototype.Lighting uses the code of Prototype.Lighting.Builder, which should only run in the build."],
+      ShowcaseRules.Check(tree.Root));
+  }
+
+  [Fact]
+  public void ReadsTheReferencesOfTheTargetsToo() {
+    using var tree = CreateWithBuilder();
+    tree.Write("src/prototype/Prototype.Lighting/Pack.targets",
+      ShowcaseTree.Project(["../Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj"]));
+    Assert.Equal(
+      ["Prototype.Lighting uses the code of Prototype.Lighting.Builder, which should only run in the build."],
+      ShowcaseRules.Check(tree.Root));
+  }
+
+  [Fact]
+  public void RefusesTheToolOfAnotherShowcase() {
+    using var tree = CreateWithBuilder();
+    tree.AddShowcase("Scene", "Graphics");
+    tree.Write("src/prototype/Prototype.Scene/Prototype.Scene.csproj", ShowcaseTree.Project([
+      "../../Hecate.Graphics/Hecate.Graphics.csproj", "../Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj"
+    ]));
+    tree.Write("tests/Prototype.Scene.Tests/Prototype.Scene.Tests.csproj", ShowcaseTree.Project([
+      "../../src/prototype/Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj"
+    ]));
+    Assert.Equal([
+      "Prototype.Scene references Prototype.Lighting.Builder, which is not a module.",
+      "Prototype.Scene.Tests references Prototype.Lighting.Builder, which is another prototype."
+    ], ShowcaseRules.Check(tree.Root));
+  }
+
+  [Theory]
+  [InlineData("Prototype.Lighting")]
+  [InlineData("Prototype.Scene")]
+  public void RefusesAToolThatUsesAPrototype(string other) {
+    using var tree = CreateWithBuilder();
+    tree.Write(BUILDER, ShowcaseTree.Project([$"../{other}/{other}.csproj"]));
+    Assert.Equal([$"Prototype.Lighting.Builder references {other}, which is not a module."],
+      ShowcaseRules.Check(tree.Root));
+  }
+
+  [Fact]
+  public void RefusesAToolWithoutItsShowcase() {
+    using var tree = Create();
+    tree.Write("src/prototype/Prototype.Lamps.Builder/Prototype.Lamps.Builder.csproj", ShowcaseTree.Project([]));
+    tree.Write("Hecate.slnx",
+      File.ReadAllText(Path.Combine(tree.Root, "Hecate.slnx")) +
+      "<Project Path=\"src/prototype/Prototype.Lamps.Builder/Prototype.Lamps.Builder.csproj\" />");
+    Assert.Equal(["Prototype.Lamps.Builder is the tool of Prototype.Lamps, which does not exist."],
+      ShowcaseRules.Check(tree.Root));
+  }
+
+  [Fact]
+  public void RefusesAToolThatIsNotInTheSolution() {
+    using var tree = CreateWithBuilder();
+    var solution = Path.Combine(tree.Root, "Hecate.slnx");
+    tree.Write("Hecate.slnx",
+      File.ReadAllText(solution).Replace($"<Project Path=\"{BUILDER}\" />", "", StringComparison.Ordinal));
+    Assert.Equal([$"{BUILDER} is not in Hecate.slnx."], ShowcaseRules.Check(tree.Root));
+  }
+
+  [Fact]
+  public void RefusesATermOfAGameInATool() {
+    using var tree = CreateWithBuilder();
+    tree.Write("src/prototype/Prototype.Lighting.Builder/Lamp.cs", "var room = 1;");
+    Assert.Equal(["src/prototype/Prototype.Lighting.Builder/Lamp.cs mentions \"room\", which belongs to a game."],
       ShowcaseRules.Check(tree.Root));
   }
 
@@ -136,6 +222,23 @@ public sealed class ShowcaseRulesTests {
   private static ShowcaseTree Create() {
     var tree = new ShowcaseTree();
     tree.AddShowcase("Lighting", "Graphics");
+    return tree;
+  }
+
+  /// <summary>Returns a showcase with a tool that runs in its build, and that its tests use.</summary>
+  private static ShowcaseTree CreateWithBuilder() {
+    var tree = Create();
+    tree.Write(BUILDER, ShowcaseTree.Project(["../../Hecate.Assets/Hecate.Assets.csproj"]));
+    tree.Write(PROJECT,
+      "<Project><ItemGroup><ProjectReference Include=\"../../Hecate.Graphics/Hecate.Graphics.csproj\" />" +
+      "<ProjectReference Include=\"../Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj\" " +
+      "ReferenceOutputAssembly=\"false\" /></ItemGroup></Project>");
+    tree.Write(TESTS, ShowcaseTree.Project([
+      "../../src/prototype/Prototype.Lighting/Prototype.Lighting.csproj",
+      "../../src/prototype/Prototype.Lighting.Builder/Prototype.Lighting.Builder.csproj"
+    ]));
+    tree.Write("Hecate.slnx",
+      File.ReadAllText(Path.Combine(tree.Root, "Hecate.slnx")) + $"<Project Path=\"{BUILDER}\" />");
     return tree;
   }
 

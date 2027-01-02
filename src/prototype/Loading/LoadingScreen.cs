@@ -51,14 +51,27 @@ internal sealed class LoadingScreen(SdlWindow window, InputState input, int step
   /// <summary>Shows the window and creates its device, which the showcase disposes.</summary>
   /// <exception cref="AssetException">The image of the screen is missing or is not valid.</exception>
   /// <exception cref="SdlException">The computer has no suitable graphics card.</exception>
-  public GpuDevice CreateDevice() {
+  [SuppressMessage("ReSharper", "UnusedMember.Global",
+    Justification = "Each showcase has its own copy, and one of them gives the picture.")]
+  public GpuDevice CreateDevice()
+    => CreateDevice(() => ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, "Assets", "loading.png")));
+
+  /// <summary>Shows the window with a picture that is not in a file, and creates its device.</summary>
+  /// <param name="picture">Content of <c>loading.png</c>.</param>
+  /// <exception cref="SdlException">The computer has no suitable graphics card.</exception>
+  [SuppressMessage("ReSharper", "UnusedMember.Global",
+    Justification = "Each showcase has its own copy, and only one of them gives the picture.")]
+  public GpuDevice CreateDevice(ImageData picture)
+    => CreateDevice(() => picture);
+
+  private GpuDevice CreateDevice(Func<ImageData> load) {
     if (!isShown) {
       window.Show();
       return new GpuDevice(window);
     }
 
     using var setup = GpuDevice.Begin(window);
-    _image = ImageLoader.Load(Path.Combine(AppContext.BaseDirectory, "Assets", "loading.png"));
+    _image = load();
     _head = new HeadAssembly(_image, LoadingImage.Head);
     var picture = new LoadingPicture(_image);
     DrawPicture(picture);

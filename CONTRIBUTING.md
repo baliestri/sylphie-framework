@@ -31,6 +31,7 @@ src/
     Fonts                    font of the prototypes, with its license
     Loading                  screen that the showcases with a window load behind
     Prototype.<Feature>      showcase of one capability, such as Prototype.Lighting
+    Prototype.<Feature>.Builder  tool that prepares the files of a showcase while it is built
 tests/
   Hecate.Tests              one directory per module, and the rules of the showcases
   Prototype.<Feature>.Tests  what a showcase decides without a window
@@ -211,7 +212,9 @@ package has. A new module needs a `Description` in its project.
   other prototype, mentions nothing of a game, and accepts `--capture`. One without a window has a tour instead, which
   checks what it shows. `ShowcaseRulesTests` checks what it can of this. `Prototype.Hd2d` and `Prototype.Watermill` are
   the exceptions to the one capability: they show a look that comes from several of them together. One with a window
-  imports `Loading.props` and loads behind its `LoadingScreen`.
+  imports `Loading.props` and loads behind its `LoadingScreen`. One can have a tool in
+  `src/prototype/Prototype.<Feature>.Builder`, which runs in its build. The showcase does not use the code of the tool,
+  and the page and the tests of the showcase are of both.
 - **A changed message changes the version.** In the network showcase, it is `CounterProtocol.VERSION`.
 - **The wiki describes the present.** Update the page of what you changed in the same pull request. Examples that start
   with `using System;` are complete programs and must compile.

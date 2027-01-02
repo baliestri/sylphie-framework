@@ -63,6 +63,7 @@ const DECLARED: readonly { label: string; pages: Readonly<Record<string, string>
       "prototypes/images": "Characters and plants drawn as images, with light and shadows.",
       "prototypes/hd2d": "A village in 3D with characters in pixel art, by day and by night.",
       "prototypes/watermill": "One cinematic shot of a mill in HD-2D, with rays of sun, blur, and water.",
+      "prototypes/assets": "Two scenes from a pack that a tool of the game prepares before.",
       "prototypes/particles": "Fire, smoke, rain, and other effects made of particles.",
       "prototypes/animation": "Clips, a skeleton, and fading from one clip to the next.",
       "prototypes/interface": "Controls, layout, text, dragging, and what a game shows.",

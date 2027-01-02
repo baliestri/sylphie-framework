@@ -120,6 +120,7 @@ content, and is the place to learn an API. The HD-2D one is the exception: it sh
 | Showcase                                                 | Shows                                                                                          |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [Animation](wiki/prototypes/animation/Home.md)           | Clips, a skeleton, and fading from one clip to the next                                        |
+| [Assets](wiki/prototypes/assets/Home.md)                 | Two scenes from a pack that a tool prepares, and how they replace each other                   |
 | [Audio](wiki/prototypes/audio/Home.md)                   | Sounds and music, their volumes and positions, and a recording of the mix                      |
 | [Authentication](wiki/prototypes/authentication/Home.md) | Accounts in a server, passwords, and tickets                                                   |
 | [Effects](wiki/prototypes/effects/Home.md)               | Ambient occlusion, bloom, fog, depth of field, color grading, and light in the air, on and off |

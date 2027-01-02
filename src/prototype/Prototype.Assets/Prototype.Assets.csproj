@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The picture of the loading screen is in the pack. -->
+    <CopiesLoadingPicture>false</CopiesLoadingPicture>
+  </PropertyGroup>
+
+  <!--
+    With "-p:NativeAot=true" the publish compiles to native code, on Windows. This property is not PublishAot itself,
+    because what the command line sets also goes to the modules, which would change their lock files.
+  -->
+  <PropertyGroup Condition="'$(NativeAot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/packages.aot.lock.json</NuGetLockFilePath>
+    <HasOriginals Condition="'$(HasOriginals)' == ''">false</HasOriginals>
+  </PropertyGroup>
+
+  <!-- The reader of GLB gives warnings with Native AOT, and a publish that has it is only good to compare both. -->
+  <PropertyGroup Condition="'$(NativeAot)' == 'true' And '$(HasOriginals)' == 'true'">
+    <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- When the program cannot use the original files, the compiler leaves out what only they need, as the reader of GLB. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Prototype.Assets.HasOriginals" Value="$(HasOriginals)" Trim="true" Condition="'$(HasOriginals)' != ''" />
+  </ItemGroup>
+
+  <Import Project="../Loading/Loading.props" />
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Prototype.Assets.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Hecate.Assets/Hecate.Assets.csproj" />
+    <ProjectReference Include="../../Hecate.Core/Hecate.Core.csproj" />
+    <ProjectReference Include="../../Hecate.Engine/Hecate.Engine.csproj" />
+    <ProjectReference Include="../../Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../../Hecate.Input/Hecate.Input.csproj" />
+    <ProjectReference Include="../../Hecate.Platform/Hecate.Platform.csproj" />
+    <ProjectReference Include="../../Hecate.UI/Hecate.UI.csproj" />
+  </ItemGroup>
+
+  <Import Project="Pack.targets" />
+</Project>

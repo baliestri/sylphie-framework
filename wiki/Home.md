@@ -29,6 +29,7 @@ shows how several capabilities look together.
 | Wiki                                                | About                                                                                                      |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | [Animation](prototypes/animation/Home.md)           | Showcase of clips, a skeleton, and fading from one clip to the next                                        |
+| [Assets](prototypes/assets/Home.md)                 | Showcase of two scenes from a pack that a tool prepares, and how they replace each other                   |
 | [Audio](prototypes/audio/Home.md)                   | Showcase of sounds and music, their volumes and positions, and a recording of the mix                      |
 | [Authentication](prototypes/authentication/Home.md) | Showcase of accounts in a server, passwords, and tickets                                                   |
 | [Effects](prototypes/effects/Home.md)               | Showcase of ambient occlusion, bloom, fog, depth of field, color grading, and light in the air, on and off |

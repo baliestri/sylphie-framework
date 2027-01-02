@@ -108,6 +108,7 @@ in
       '');
     "prototype:animation" = task "Open the animation showcase on Windows, from WSL" "./eng/run-showcase.sh animation";
     "prototype:authentication" = task "Run the tour of the authentication showcase" "dotnet run --project src/prototype/Prototype.Authentication";
+    "prototype:assets" = task "Open the assets showcase on Windows, from WSL" "./eng/run-showcase.sh assets";
     "prototype:audio" = task "Open the audio showcase on Windows, from WSL" "./eng/run-showcase.sh audio";
     "prototype:effects" = task "Open the effects showcase on Windows, from WSL" "./eng/run-showcase.sh effects";
     "prototype:images" = task "Open the images showcase on Windows, from WSL" "./eng/run-showcase.sh images";

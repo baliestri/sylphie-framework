@@ -35,20 +35,22 @@ A row is added in the same change that makes a showcase use what it describes.
 
 ## Assets
 
-| Capability                                                                                 | Showcase                       |
-| ------------------------------------------------------------------------------------------ | ------------------------------ |
-| [Models](../Assets.md#models) from `.glb`, with their nodes                                | [Scene](scene/Home.md)         |
-| [Colors](../Assets.md#colors) of the vertices of a model                                   | [Watermill](watermill/Home.md) |
-| [Animations](../Assets.md#animations) from `.glb`                                          | [Animation](animation/Home.md) |
-| [Fonts](../Assets.md#fonts) from TrueType                                                  | [Interface](interface/Home.md) |
-| [Images](../Assets.md#images) from PNG                                                     | [Interface](interface/Home.md) |
-| [Textures](../Assets.md#textures) of a model, with their filters and masks                 | [Images](images/Home.md)       |
-| [Color tables](../Assets.md#color-tables) from `.cube`, and made in code                   | [Effects](effects/Home.md)     |
-| [Sounds](../Assets.md#sounds) from WAV                                                     | [Audio](audio/Home.md)         |
-| [Music](../Assets.md#music) from OGG                                                       | [Audio](audio/Home.md)         |
-| Meshes as data, sent to the renderer                                                       | [Lighting](lighting/Home.md)   |
-| [Loading](../Assets.md#loading-while-the-game-runs) files in the background, with progress | [Scene](scene/Home.md)         |
-| Reading files [from somewhere else](../Assets.md#files-from-somewhere-else)                | [Scene](scene/Home.md)         |
+| Capability                                                                                            | Showcase                       |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------ |
+| [Models](../Assets.md#models) from `.glb`, with their nodes                                           | [Scene](scene/Home.md)         |
+| [Colors](../Assets.md#colors) of the vertices of a model                                              | [Watermill](watermill/Home.md) |
+| [Animations](../Assets.md#animations) from `.glb`                                                     | [Animation](animation/Home.md) |
+| [Fonts](../Assets.md#fonts) from TrueType                                                             | [Interface](interface/Home.md) |
+| [Images](../Assets.md#images) from PNG                                                                | [Interface](interface/Home.md) |
+| [Textures](../Assets.md#textures) of a model, with their filters and masks                            | [Images](images/Home.md)       |
+| [Color tables](../Assets.md#color-tables) from `.cube`, and made in code                              | [Effects](effects/Home.md)     |
+| [Sounds](../Assets.md#sounds) from WAV                                                                | [Audio](audio/Home.md)         |
+| [Music](../Assets.md#music) from OGG                                                                  | [Audio](audio/Home.md)         |
+| Meshes as data, sent to the renderer                                                                  | [Lighting](lighting/Home.md)   |
+| [A pipeline of a game](../Assets.md#a-pipeline-of-a-game): a tool, a pack, and a reader               | [Assets](assets/Home.md)       |
+| [Loading](../Assets.md#assets-that-a-game-loads-by-itself) with functions of the game, and cancelling | [Assets](assets/Home.md)       |
+| [Loading](../Assets.md#loading-while-the-game-runs) files in the background, with progress            | [Scene](scene/Home.md)         |
+| Reading files [from somewhere else](../Assets.md#files-from-somewhere-else)                           | [Scene](scene/Home.md)         |
 
 ## Animation
 
@@ -135,6 +137,8 @@ A row is added in the same change that makes a showcase use what it describes.
 | [Light](../Graphics.md#light-on-billboards) and [shadows](../Graphics.md#shadows-of-billboards) on images   | [Images](images/Home.md)       |
 | Pixel art, with the [filter](../Graphics.md#images) of each image                                           | [Images](images/Home.md)       |
 | [Textures](../Graphics.md#textures) on meshes, with parts of an image, repetition, and masks                | [Images](images/Home.md)       |
+| [Removing](../Graphics.md#meshes) a scene, complete or not, to send another one in parts                    | [Assets](assets/Home.md)       |
+| [Choosing the format](../Graphics.md#textures-prepared-before) of a texture by what the card reads          | [Assets](assets/Home.md)       |
 | [Textures prepared before](../Graphics.md#textures-prepared-before), in RGBA8 and in BC7                    | [Images](images/Home.md)       |
 | The [statistics](../Graphics.md#rendering) of a frame                                                       | [Particles](particles/Home.md) |
 | The overlay and its image                                                                                   | [Interface](interface/Home.md) |

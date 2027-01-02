@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- It already reads the blocks of another tool, and is not part of any showcase. -->
+    <Compile Include="../Prototype.Images.Tests/BlockReader.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/prototype/Prototype.Assets.Builder/Prototype.Assets.Builder.csproj" />
+    <ProjectReference Include="../../src/prototype/Prototype.Assets/Prototype.Assets.csproj" />
+    <ProjectReference Include="../../src/Hecate.Assets/Hecate.Assets.csproj" />
+    <ProjectReference Include="../../src/Hecate.Engine/Hecate.Engine.csproj" />
+    <ProjectReference Include="../../src/Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../../src/Hecate.Input/Hecate.Input.csproj" />
+    <ProjectReference Include="../../src/Hecate.Platform/Hecate.Platform.csproj" />
+    <ProjectReference Include="../../src/Hecate.UI/Hecate.UI.csproj" />
+  </ItemGroup>
+</Project>
