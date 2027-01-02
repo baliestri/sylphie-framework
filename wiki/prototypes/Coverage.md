@@ -188,6 +188,17 @@ A row is added in the same change that makes a showcase use what it describes.
 | [Encryption](../Network.md#on-the-internet) by a proxy in front of the server            | [Network](network/Home.md#with-encryption) |
 | [Limits](../Network.md#limits) set by `NetworkOptions`                                   | [Network](network/Home.md)                 |
 
+## Hosting
+
+| Capability                                                                         | Showcase                     |
+| ---------------------------------------------------------------------------------- | ---------------------------- |
+| [The life of a game](../Hosting.md#the-life-of-a-game), from its window to its end | [Lighting](lighting/Home.md) |
+| [Loading](../Hosting.md#loading) in another thread, with steps                     | [Lighting](lighting/Home.md) |
+| Loading that is [cancelled](../Hosting.md#loading) with the window                 | [Assets](assets/Home.md)     |
+| A [screen](../Hosting.md#the-screen) of its own, while the game loads              | [Lighting](lighting/Home.md) |
+| [Sound](../Hosting.md#what-a-game-receives) that starts with the game              | [Audio](audio/Home.md)       |
+| [Sending](../Graphics.md#what-a-game-sends) without knowing the renderer           | [Assets](assets/Home.md)     |
+
 ## Engine
 
 | Capability                                                                                    | Showcase                       |

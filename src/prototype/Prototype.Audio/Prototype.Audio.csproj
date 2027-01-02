@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <UsesHost>true</UsesHost>
   </PropertyGroup>
 
   <Import Project="../Loading/Loading.props" />
@@ -16,8 +17,8 @@
     <ProjectReference Include="../../Hecate.Audio/Hecate.Audio.csproj" />
     <ProjectReference Include="../../Hecate.Engine/Hecate.Engine.csproj" />
     <ProjectReference Include="../../Hecate.Graphics/Hecate.Graphics.csproj" />
+    <ProjectReference Include="../../Hecate.Hosting/Hecate.Hosting.csproj" />
     <ProjectReference Include="../../Hecate.Input/Hecate.Input.csproj" />
-    <ProjectReference Include="../../Hecate.Platform/Hecate.Platform.csproj" />
     <ProjectReference Include="../../Hecate.UI/Hecate.UI.csproj" />
   </ItemGroup>
 </Project>

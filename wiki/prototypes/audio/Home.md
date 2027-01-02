@@ -15,7 +15,7 @@ center and a disc that makes sounds.
 | Repeat a sound that has a position, and move it     | `ToggleHum` and `MoveSounds` in `SoundBoard.cs`           |
 | Hear the scene from where the camera looks          | `Listener` in `Floor.cs`, and `Update` in `AudioStage.cs` |
 | Fade from one music to another                      | `PlayMusic` in `SoundBoard.cs`                            |
-| Send the mix to the sound card                      | The end of `Program.cs`                                   |
+| Send the mix to the sound card                      | The end of `Load` in `AudioGame.cs`                       |
 | Let the player change the volumes                   | `ComposeVolume` in `AudioStage.cs`                        |
 | Mix without a sound card, to a file                 | `Recording.cs`                                            |
 | Make sounds and music with a script                 | `Assets/build_sounds.py` and `Assets/build_music.py`      |
@@ -27,7 +27,7 @@ center and a disc that makes sounds.
 | ----------------------------- | -------------------------------------------------------------------------- |
 | [Audio](../../Audio.md)       | The mixer, the groups, the music, and the volumes                          |
 | [Assets](../../Assets.md)     | Loading the sounds and the music                                           |
-| [Platform](../../Platform.md) | The window and the output of the sound                                     |
+| [Hosting](../../Hosting.md)   | The window, the loading, the frames, and the output of the sound           |
 | [UI](../../UI.md)             | The panel                                                                  |
 | [Input](../../Input.md)       | The devices that control the panel                                         |
 | [Graphics](../../Graphics.md) | The renderer and the capture of the window                                 |

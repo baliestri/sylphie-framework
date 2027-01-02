@@ -13,9 +13,9 @@ namespace Prototype.Scene;
 ///   The board and the blocks are in both scenes and are loaded again each time, to show that nothing is left behind. A
 ///   game would keep them in a set of their own, which lives longer than a scene.
 /// </remarks>
-/// <param name="renderer">Renderer that receives the meshes. Dispose this before it.</param>
+/// <param name="graphics">What receives the meshes. Dispose this before it.</param>
 /// <param name="delay">Time to wait before each file.</param>
-public sealed class SceneLoader(SceneRenderer renderer, TimeSpan delay) : IDisposable {
+public sealed class SceneLoader(IGraphicsResources graphics, TimeSpan delay) : IDisposable {
   private const float READING = 0.9f; // Part of the progress that belongs to the files.
 
   private readonly static string _directory = Path.Combine(AppContext.BaseDirectory, "Assets");
@@ -25,7 +25,7 @@ public sealed class SceneLoader(SceneRenderer renderer, TimeSpan delay) : IDispo
   private SceneFiles? _files;
   private IReadOnlyList<MeshId> _meshes = [];
   private Task? _reading;
-  private MeshUpload? _upload;
+  private IUpload<MeshId>? _upload;
   private World? _world;
 
   /// <summary>The scene that was asked for last.</summary>
@@ -47,7 +47,7 @@ public sealed class SceneLoader(SceneRenderer renderer, TimeSpan delay) : IDispo
     (Stage, Extractor) = (null, null);
     _world?.Dispose();
     _world = null;
-    foreach (var mesh in _meshes) renderer.RemoveMesh(mesh);
+    foreach (var mesh in _meshes) graphics.RemoveMesh(mesh);
 
     _meshes = [];
   }
@@ -70,7 +70,7 @@ public sealed class SceneLoader(SceneRenderer renderer, TimeSpan delay) : IDispo
     try {
       if (_upload is null) {
         _reading.GetAwaiter().GetResult(); // It already ended, so this only throws what went wrong.
-        _upload = renderer.BeginUpload(_files.Models.SelectMany(model => model.Meshes));
+        _upload = graphics.BeginUpload(_files.Models.SelectMany(model => model.Meshes));
       }
 
       if (_upload.Advance()) { return false; }
